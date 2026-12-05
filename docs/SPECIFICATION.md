@@ -19,6 +19,7 @@ Inspirerat av CareCalendar (veckokalender, återkommande uppgifter) men varmare 
 - Vyer: **Idag**, **Vecka** (mån–sön), **Kommande** (lista).
 - Inga filter (medvetet borttagna för enkelhetens skull).
 - Inloggning med Google eller Microsoft; endast tillåtna e-postadresser får in.
+- Cast till Google Nest Hub: fast veckovy (aktuell vecka) där aktiviteter klarmarkeras med touch. Startas med Cast-knappen i appen (Chrome på dator/Android).
 
 ### Ingår inte (medvetet)
 Flera familjer, tid på dagen, påminnelser/notiser, månadsvy, delade listor (inköp), chatt, historik/audit, filuppladdning,

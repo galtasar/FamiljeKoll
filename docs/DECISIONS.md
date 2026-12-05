@@ -16,3 +16,4 @@
 | 12 | Extra: endast poäng/belöning | Användarens val; övrigt (tid, påminnelser, listor, audit) utelämnas |
 | 13 | En familj per installation | Enklast |
 | 14 | Poäng ges till varje ansvarig vid klar (annars till den som markerade) – **antagande** | Enkelt och rättvist; bekräftas |
+| 15 | Cast till Nest Hub: egen Web Receiver (`/cast.html`), opublicerad Cast-app, fast veckovy med klarmarkering. Mottagaren får en Data Protection-signerad bearer-token (12 h, förnybar, max 7 dagar) som bara når `[AllowCast]`-endpoints | Mottagaren kan inte logga in med OIDC; token i header ger inget CSRF-problem. DP-nycklar persisteras automatiskt av App Service (`%HOME%\ASP.NET\DataProtection-Keys`) |

@@ -37,6 +37,12 @@ export interface MemberPoints {
 export interface PublicConfig {
   providers: string[]
   authDisabled: boolean
+  castAppId: string | null
+}
+
+export interface CastToken {
+  token: string
+  expiresAt: string
 }
 
 export interface Me {
