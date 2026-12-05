@@ -38,7 +38,10 @@ public class ApiFactory : WebApplicationFactory<Program>
             services.RemoveAll(typeof(IDbContextOptionsConfiguration<FamiljeKollDbContext>));
             services.AddDbContext<FamiljeKollDbContext>(o => o.UseSqlite(_conn));
             services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
-            services.PostConfigure<AuthenticationOptions>(o => o.DefaultScheme = "Test");
+            // Bearer tokens go to the real Cast scheme, everything else to the test scheme.
+            services.AddAuthentication().AddPolicyScheme("TestSelector", "TestSelector", o =>
+                o.ForwardDefaultSelector = ctx => CastAuthHandler.HasBearer(ctx) ? CastAuthHandler.SchemeName : "Test");
+            services.PostConfigure<AuthenticationOptions>(o => o.DefaultScheme = "TestSelector");
             services.RemoveAll<Microsoft.Extensions.Hosting.IHostedService>();
         });
     }

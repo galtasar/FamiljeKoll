@@ -8,6 +8,9 @@
 ## Säkerhet och integritet
 4. Appen är publik på internet och innehåller familjens (inkl. barns) namn och rutiner – behandla det som personuppgifter (GDPR).
 5. Alla endpoints kräver autentisering **och** tillåten e-post (`Authorization:AllowedEmails`), förutom `/health`, `/alive` och `/api/public-config`.
+   Undantag: Cast-mottagaren (Nest Hub) autentiserar med en bearer-token som en inloggad, tillåten användare utfärdar (`POST /api/cast/token`).
+   Token når **endast** endpoints märkta `[AllowCast]` (läsa vecka/medlemmar/kategorier, klarmarkera, förnya token), gäller 12 h, kan förnyas men
+   aldrig längre än 7 dagar från castningen, och allowlisten kontrolleras vid varje anrop. Lägg inte `[AllowCast]` på fler endpoints utan beslut.
 6. Auth får aldrig stängas av i delad kod. Lokal dev-override endast via användarsecrets/`appsettings.Development.json` som inte checkas in.
 7. Inga hemligheter i git (anslutningssträngar, OIDC-klienthemligheter). Lokalt: user-secrets. Azure: App Service-inställningar/Key Vault.
 8. Validera all input på servern (längdgränser, färgformat, poäng 0–1000, datumintervall, existerande ids).

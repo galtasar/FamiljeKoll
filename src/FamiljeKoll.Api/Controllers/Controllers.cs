@@ -10,7 +10,7 @@ namespace FamiljeKoll.Api.Controllers;
 [Authorize(Policy = AuthSetup.FamilyPolicy)]
 public class MembersController(IMemberService members) : ControllerBase
 {
-    [HttpGet]
+    [HttpGet, AllowCast]
     public async Task<IActionResult> GetAll([FromQuery] bool includeArchived = false) =>
         Ok(await members.GetAllAsync(includeArchived));
 
@@ -30,7 +30,7 @@ public class MembersController(IMemberService members) : ControllerBase
 [Authorize(Policy = AuthSetup.FamilyPolicy)]
 public class CategoriesController(ICategoryService categories) : ControllerBase
 {
-    [HttpGet]
+    [HttpGet, AllowCast]
     public async Task<IActionResult> GetAll() => Ok(await categories.GetAllAsync());
 
     [HttpPost]
@@ -49,7 +49,7 @@ public class CategoriesController(ICategoryService categories) : ControllerBase
 [Authorize(Policy = AuthSetup.FamilyPolicy)]
 public class ActivitiesController(IActivityService activities) : ControllerBase
 {
-    [HttpGet("activities")]
+    [HttpGet("activities"), AllowCast]
     public async Task<IActionResult> GetRange([FromQuery] DateOnly from, [FromQuery] DateOnly to,
         [FromQuery] Guid? memberId, [FromQuery] Guid? categoryId) =>
         Ok(await activities.GetRangeAsync(from, to, memberId, categoryId));
@@ -76,7 +76,7 @@ public class ActivitiesController(IActivityService activities) : ControllerBase
     public async Task<IActionResult> DeleteSeries(Guid id) =>
         await activities.DeleteSeriesAsync(id) ? NoContent() : NotFound();
 
-    [HttpPatch("activities/{id:guid}/done")]
+    [HttpPatch("activities/{id:guid}/done"), AllowCast]
     public async Task<IActionResult> SetDone(Guid id, [FromBody] SetDoneDto dto) =>
         await activities.SetDoneAsync(id, dto) is { } a ? Ok(a) : NotFound();
 

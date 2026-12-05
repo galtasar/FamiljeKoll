@@ -1,4 +1,4 @@
-import type { ActivityDto, Category, Frequency, Member, MemberPoints, PublicConfig, Me } from './types'
+import type { ActivityDto, Category, Frequency, Member, MemberPoints, PublicConfig, Me, CastToken } from './types'
 
 export class ApiError extends Error {
   status: number
@@ -8,10 +8,17 @@ export class ApiError extends Error {
   }
 }
 
+// The Cast receiver has no login cookie; it authenticates with a token handed over by the sender.
+let bearerToken: string | null = null
+export const setBearerToken = (token: string | null) => { bearerToken = token }
+
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (bearerToken) headers.Authorization = `Bearer ${bearerToken}`
   const res = await fetch(url, {
     method,
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: 'same-origin',
   })
@@ -72,4 +79,6 @@ export const api = {
     if (to) q.set('to', to)
     return request<MemberPoints[]>('GET', `/api/points?${q}`)
   },
+  castToken: () => request<CastToken>('POST', '/api/cast/token'),
+  refreshCastToken: () => request<CastToken>('POST', '/api/cast/token/refresh'),
 }

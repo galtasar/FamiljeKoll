@@ -4,12 +4,14 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.MicrosoftAccount;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace FamiljeKoll.Api;
 
 public static class AuthSetup
 {
     public const string FamilyPolicy = "FamilyMember";
+    private const string SelectorScheme = "Family";
     private static readonly string[] Providers = ["Google", "Microsoft"];
 
     public static bool IsAuthDisabled(IConfiguration config, IHostEnvironment env) =>
@@ -18,6 +20,8 @@ public static class AuthSetup
     public static void AddFamilyAuth(this WebApplicationBuilder builder)
     {
         var config = builder.Configuration;
+        builder.Services.AddDataProtection();
+        builder.Services.AddSingleton<CastTokens>();
 
         if (IsAuthDisabled(config, builder.Environment))
         {
@@ -29,9 +33,17 @@ public static class AuthSetup
 
         var auth = builder.Services.AddAuthentication(o =>
         {
-            o.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+            o.DefaultScheme = SelectorScheme;
+            o.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
             o.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-        }).AddCookie(o =>
+        }).AddPolicyScheme(SelectorScheme, SelectorScheme, o =>
+        {
+            // The Cast receiver sends a bearer token; the regular app uses the cookie.
+            o.ForwardDefaultSelector = ctx => CastAuthHandler.HasBearer(ctx)
+                ? CastAuthHandler.SchemeName
+                : CookieAuthenticationDefaults.AuthenticationScheme;
+        }).AddScheme<AuthenticationSchemeOptions, CastAuthHandler>(CastAuthHandler.SchemeName, _ => { })
+        .AddCookie(o =>
         {
             o.Cookie.Name = "familjekoll.auth";
             o.Cookie.HttpOnly = true;
@@ -81,7 +93,8 @@ public static class AuthSetup
         app.MapGet("/api/public-config", () => Results.Ok(new
         {
             providers = disabled ? Array.Empty<string>() : Providers.Where(p => config[$"Authentication:{p}:ClientId"] is { Length: > 0 }).ToArray(),
-            authDisabled = disabled
+            authDisabled = disabled,
+            castAppId = config["Cast:ApplicationId"] is { Length: > 0 } id ? id : null
         })).AllowAnonymous();
 
         app.MapGet("/api/me", (ClaimsPrincipal user, IConfiguration cfg) => Results.Ok(new
@@ -122,6 +135,11 @@ public class FamilyHandler(IConfiguration config) : AuthorizationHandler<FamilyR
 {
     protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, FamilyRequirement requirement)
     {
+        // Cast tokens are denied by default; only endpoints marked [AllowCast] accept them.
+        if (CastAuthHandler.IsCastPrincipal(context.User)
+            && (context.Resource as HttpContext)?.GetEndpoint()?.Metadata.GetMetadata<AllowCastAttribute>() is null)
+            return Task.CompletedTask;
+
         if (AuthSetup.IsAllowed(context.User, AuthSetup.LoadAllowed(config)))
             context.Succeed(requirement);
         return Task.CompletedTask;

@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -12,6 +13,13 @@ export default defineConfig({
   plugins: [react()],
   build: {
     chunkSizeWarningLimit: 900,
+    // cast.html is the Google Cast receiver (Nest Hub); served as /cast.html.
+    rollupOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        cast: resolve(import.meta.dirname, 'cast.html'),
+      },
+    },
   },
   server: {
     proxy: {

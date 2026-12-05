@@ -22,12 +22,21 @@ Från terminal: `dotnet publish src/FamiljeKoll.Api -c Release -o publish`
 | `Authorization__AllowedEmails__0`, `__1`, … | E-postadresser som får använda appen |
 | `Authentication__Google__ClientId` / `__ClientSecret` | Från Google Cloud Console (valfritt) |
 | `Authentication__Microsoft__ClientId` / `__ClientSecret` | Från Entra ID app registration (valfritt) |
+| `Cast__ApplicationId` | Behövs normalt inte: `2F006512` ligger i `appsettings.Production.json` (ej hemligt). Sätt bara för att åsidosätta |
 
 Minst en inloggningsleverantör måste konfigureras. Redirect-URI:er:
 - Google: `https://<din-app>.azurewebsites.net/signin-google`
 - Microsoft: `https://<din-app>.azurewebsites.net/signin-microsoft`
 
 `Authentication__DisableAuth` fungerar **bara** i Development och ska aldrig sättas i Azure.
+
+### Cast till Nest Hub (valfritt)
+1. Registrera dig på https://cast.google.com/publish (engångsavgift 5 USD).
+2. *Add new application* → **Custom Receiver**, URL `https://<din-app>.azurewebsites.net/cast.html`. Publicera **inte** appen.
+3. Application ID (`2F006512`) ligger i `src/FamiljeKoll.Api/appsettings.Production.json`. Lokalt (Development) visas ingen Cast-knapp, eftersom mottagaren alltid hämtar data från Azure.
+4. *Add new device*: Nest Hubbens serienummer. Vänta ~15 min tills status är *Ready for testing* och starta om Hubben.
+5. Öppna appen i Chrome (dator/Android) på samma nätverk → Cast-ikonen i toppfältet → välj Hubben.
+Felsökning: `chrome://inspect` → *Configure* → `<hubbens-ip>:9222` (endast registrerade testenheter).
 
 ### Databasmigrering (manuellt)
 Produktionsdatabasen migreras aldrig automatiskt. Kör `sql-scripts/migrate.sql` (idempotent) mot Azure SQL, t.ex. i Azure Portal Query editor eller Rider Database-verktyget, **före** du publicerar en ny version som ändrar modellen.

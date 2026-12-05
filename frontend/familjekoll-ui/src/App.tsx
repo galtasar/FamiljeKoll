@@ -12,6 +12,7 @@ import { TodayPage } from './pages/TodayPage'
 import { WeekPage } from './pages/WeekPage'
 import { UpcomingPage } from './pages/UpcomingPage'
 import { FamilyPage } from './pages/FamilyPage'
+import { CastButton } from './cast/CastButton'
 
 const NAV = [
   { path: '/', label: 'Idag' },
@@ -68,12 +69,7 @@ function Shell() {
     <FamilyProvider openActivity={openActivity}>
       <Box minHeight="100dvh" pb={12}>
         <Container maxWidth="lg" sx={{ pt: { xs: 1.5, md: 2.5 } }}>
-          <Stack
-            direction={{ xs: 'column', md: 'row' }}
-            alignItems={{ xs: 'stretch', md: 'center' }}
-            justifyContent="flex-start"
-            spacing={1.5}
-          >
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
             <ToggleButtonGroup
               exclusive
               fullWidth={false}
@@ -81,7 +77,7 @@ function Shell() {
               onChange={(_, v) => v && navigate(v)}
               aria-label="Navigering"
               sx={{
-                bgcolor: TINT, p: '3px', borderRadius: '10px', gap: '2px',
+                bgcolor: TINT, p: '3px', borderRadius: '10px', gap: '2px', flex: { xs: 1, md: 'none' },
                 '& .MuiToggleButton-root': {
                   flex: 1, border: 0, borderRadius: '8px !important', px: { xs: 0.5, sm: 2 }, py: 0.75, minWidth: 0, color: 'text.secondary', fontSize: 14,
                   '&.Mui-selected': { bgcolor: '#fff', color: 'text.primary', boxShadow: '0 1px 2px rgba(0,0,0,.08)' },
@@ -90,6 +86,7 @@ function Shell() {
             >
               {NAV.map((n) => <ToggleButton key={n.path} value={n.path}>{n.label}</ToggleButton>)}
             </ToggleButtonGroup>
+            <CastButton />
           </Stack>
         </Container>
 
