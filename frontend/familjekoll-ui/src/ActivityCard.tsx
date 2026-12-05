@@ -51,7 +51,7 @@ export function ActivityCard({ activity: a, compact = false, touchOnly = false }
   const title = (
     <Typography
       sx={{
-        fontWeight: 500, fontSize: touchOnly ? 15 : compact ? 13 : 16, lineHeight: 1.3, wordBreak: 'break-word',
+        fontWeight: 500, fontSize: touchOnly ? 17 : compact ? 13 : 16, lineHeight: 1.3, wordBreak: 'break-word',
         textDecoration: a.isDone ? 'line-through' : 'none',
       }}
     >
@@ -67,15 +67,15 @@ export function ActivityCard({ activity: a, compact = false, touchOnly = false }
           onDragStart={touchOnly ? undefined : (e: React.DragEvent) => { e.dataTransfer.setData('text/plain', a.id); e.dataTransfer.effectAllowed = 'move' }}
           onClick={() => (touchOnly ? !setDone.isPending && toggle() : openActivity(a))}
           sx={{
-            display: 'flex', gap: 1, alignItems: 'flex-start', p: touchOnly ? '10px 10px' : '7px 8px', borderRadius: '8px',
+            display: 'flex', alignItems: 'flex-start', p: touchOnly ? '12px 10px' : '7px 8px', borderRadius: touchOnly ? '10px' : '8px', gap: touchOnly ? 1.25 : 1,
             bgcolor: `color-mix(in srgb, ${accent} 14%, #fff)`, borderLeft: `3px solid ${accent}`, cursor: touchOnly ? 'pointer' : 'grab',
             opacity: a.isDone ? 0.55 : 1, userSelect: touchOnly ? 'none' : undefined,
           }}
         >
-          <Check done={a.isDone} size={touchOnly ? 28 : 20} onClick={toggle} disabled={setDone.isPending} />
+          <Check done={a.isDone} size={touchOnly ? 30 : 20} onClick={toggle} disabled={setDone.isPending} />
           <Box minWidth={0} flex={1}>
             {title}
-            <Typography variant="caption" color="text.secondary" display="block">
+            <Typography variant="caption" color="text.secondary" display="block" sx={touchOnly ? { fontSize: 13, mt: 0.25 } : undefined}>
               {members.length ? members.map((m) => m.name).join(', ') : 'Hela familjen'}
               {a.recurringPatternId ? ' · återkommande' : ''}
               {overdue ? ' · försenad' : ''}
