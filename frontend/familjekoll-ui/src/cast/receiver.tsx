@@ -14,12 +14,20 @@ import { CAST_NAMESPACE, isAuthMessage } from './protocol'
 // Minimal typing of the parts of the Cast Web Receiver SDK (loaded by a script tag in cast.html) that we use.
 interface ReceiverContext {
   addCustomMessageListener(namespace: string, listener: (e: { data: unknown }) => void): void
-  start(options: Record<string, unknown>): void
+  start(options: object): void
+  getPlayerManager(): { load(request: object): Promise<unknown> }
 }
 interface ReceiverSdk {
   framework: {
     CastReceiverContext: { getInstance(): ReceiverContext }
+    CastReceiverOptions: new () => Record<string, unknown>
+    ui: { UiConfig: new () => { touchScreenOptimizedApp?: boolean } }
     system: { MessageType: { JSON: string } }
+    messages: {
+      LoadRequestData: new () => Record<string, unknown>
+      MediaInformation: new () => Record<string, unknown>
+      GenericMediaMetadata: new () => Record<string, unknown>
+    }
   }
 }
 
@@ -56,12 +64,43 @@ function startCast() {
   context.addCustomMessageListener(CAST_NAMESPACE, (e) => {
     if (isAuthMessage(e.data)) acceptToken(e.data.token)
   })
-  context.start({
-    disableIdleTimeout: true, // keep showing the week after the phone disconnects
-    skipPlayersLoad: true,
-    customNamespaces: { [CAST_NAMESPACE]: sdk.framework.system.MessageType.JSON },
-    uiConfig: { touchScreenOptimizedApp: true },
-  })
+
+  // Nest Hub only passes taps through to the page while a media session is active, and it lays an
+  // invisible <touch-controls> overlay on top. So: a hidden media player, a blank "image" kept loaded,
+  // and the overlay hidden.
+  const player = document.createElement('cast-media-player')
+  player.style.display = 'none'
+  document.body.append(player)
+  const hideTouchControls = () =>
+    document.querySelectorAll<HTMLElement>('touch-controls').forEach((el) => { el.style.display = 'none' })
+  new MutationObserver(hideTouchControls).observe(document.documentElement, { childList: true, subtree: true })
+
+  const options = new sdk.framework.CastReceiverOptions()
+  options.disableIdleTimeout = true // keep showing the week after the phone disconnects
+  options.customNamespaces = { [CAST_NAMESPACE]: sdk.framework.system.MessageType.JSON }
+  const ui = new sdk.framework.ui.UiConfig()
+  ui.touchScreenOptimizedApp = true
+  options.uiConfig = ui
+  context.start(options)
+
+  // The Hub ends idle media sessions after about 10 minutes; renew every 9.
+  const renewMediaSession = () => {
+    const { LoadRequestData, MediaInformation, GenericMediaMetadata } = sdk.framework.messages
+    const req = new LoadRequestData()
+    const media = new MediaInformation()
+    media.contentId = new URL('/cast-blank.png', location.href).href
+    media.contentType = 'image/png'
+    media.streamType = 'NONE'
+    const metadata = new GenericMediaMetadata()
+    metadata.title = 'FamiljeKoll'
+    media.metadata = metadata
+    req.media = media
+    req.autoplay = true
+    req.requestId = 0
+    context.getPlayerManager().load(req).catch(() => {})
+  }
+  setTimeout(renewMediaSession, 1000)
+  setInterval(renewMediaSession, 9 * 60_000)
 }
 
 function Message({ title, text }: { title: string; text: string }) {
