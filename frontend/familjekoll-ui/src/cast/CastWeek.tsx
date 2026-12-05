@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert, CircularProgress } from '@mui/material'
+import { useEffect, useRef, useState } from 'react'
+import { Alert, Button, CircularProgress, IconButton, LinearProgress } from '@mui/material'
+import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded'
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import dayjs from 'dayjs'
 import { Box, Stack, Typography } from '../ui'
 import { useRange } from '../hooks'
 import { ActivityCard } from '../ActivityCard'
-import { ISO, startOfWeek } from '../dates'
+import { ISO } from '../dates'
+import { WEEKDAY_COLORS } from '../theme'
 
-const DAYS = 14 // this week and next
-const VISIBLE = 3.5 // the half column hints that you can swipe
-const GAP_PX = 10
+const VISIBLE_DAYS = 4
 const BACK_TO_TODAY_MS = 60_000
 
-// Re-render every minute so the days and "today" follow the clock on an always-on display.
+// Re-render every minute so "today" follows the clock on an always-on display.
 function useNow() {
   const [now, setNow] = useState(() => dayjs())
   useEffect(() => {
@@ -21,98 +22,93 @@ function useNow() {
   return now
 }
 
-// Nest Hub (1024×600): wide, swipeable day columns starting at today. Touch a card to mark it done.
+// Nest Hub (1024×600). Tap-only: horizontal swipes are the Hub's own "back" gesture and end the cast.
 export function CastWeek() {
   const now = useNow()
-  const start = startOfWeek(now)
   const t = now.format(ISO)
-  const todayIndex = now.startOf('day').diff(start, 'day')
-  const q = useRange(start.format(ISO), start.add(DAYS - 1, 'day').format(ISO))
+  const [offset, setOffset] = useState(0) // days from today
+
+  // Go back to today after a while without touch.
+  const idle = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const step = (delta: number | null) => {
+    setOffset((o) => (delta === null ? 0 : o + delta))
+    clearTimeout(idle.current)
+    idle.current = setTimeout(() => setOffset(0), BACK_TO_TODAY_MS)
+  }
+  useEffect(() => () => clearTimeout(idle.current), [])
+
+  const first = now.startOf('day').add(offset, 'day')
+  const days = Array.from({ length: VISIBLE_DAYS }, (_, i) => first.add(i, 'day'))
+  const q = useRange(first.format(ISO), first.add(VISIBLE_DAYS - 1, 'day').format(ISO))
   const list = q.data ?? []
-  const days = Array.from({ length: DAYS }, (_, i) => start.add(i, 'day'))
-
-  const scroller = useRef<HTMLDivElement>(null)
-  const [firstVisible, setFirstVisible] = useState(todayIndex)
-
-  const columnWidth = () => {
-    const el = scroller.current
-    return el ? (el.clientWidth - GAP_PX * Math.floor(VISIBLE)) / VISIBLE + GAP_PX : 1
-  }
-  const scrollToToday = useCallback((smooth: boolean) => {
-    const el = scroller.current
-    if (el) el.scrollTo({ left: todayIndex * columnWidth(), behavior: smooth ? 'smooth' : 'instant' })
-  }, [todayIndex])
-
-  // Start at today, and go back there (also when the day changes) after a while without touch.
-  useEffect(() => { scrollToToday(false) }, [scrollToToday])
-  const idleTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const onScroll = () => {
-    const el = scroller.current
-    if (!el) return
-    setFirstVisible(Math.round(el.scrollLeft / columnWidth()))
-    clearTimeout(idleTimer.current)
-    idleTimer.current = setTimeout(() => scrollToToday(true), BACK_TO_TODAY_MS)
-  }
-  useEffect(() => () => clearTimeout(idleTimer.current), [])
-
-  const shownWeek = days[Math.min(Math.max(firstVisible, 0), DAYS - 1)]
 
   return (
-    <Stack spacing={1} sx={{ height: '100dvh', p: 1.5, boxSizing: 'border-box' }}>
-      <Stack direction="row" alignItems="baseline" spacing={1.5} sx={{ px: 0.5 }}>
-        <Typography variant="h5">Vecka {shownWeek.isoWeek()}</Typography>
-        <Typography variant="body2" color="text.secondary">{now.format('dddd D MMMM')}</Typography>
+    <Stack spacing={1.25} sx={{ height: '100dvh', p: 1.5, boxSizing: 'border-box' }}>
+      <Stack direction="row" alignItems="center" spacing={1.5} sx={{ pl: 0.5 }}>
+        <Box>
+          <Typography variant="h5" sx={{ lineHeight: 1.1 }}>Vecka {first.isoWeek()}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ '&::first-letter': { textTransform: 'uppercase' } }}>
+            {now.format('dddd D MMMM')}
+          </Typography>
+        </Box>
         <Box flex={1} />
-        {q.isFetching && <CircularProgress size={16} />}
+        {q.isFetching && <CircularProgress size={18} />}
+        <IconButton aria-label="Föregående dag" onClick={() => step(-1)} sx={{ width: 52, height: 52, bgcolor: 'background.paper', boxShadow: 1 }}>
+          <ChevronLeftRoundedIcon fontSize="large" />
+        </IconButton>
+        <Button variant={offset === 0 ? 'contained' : 'outlined'} onClick={() => step(null)} sx={{ minHeight: 52, px: 3, fontSize: 16 }}>
+          Idag
+        </Button>
+        <IconButton aria-label="Nästa dag" onClick={() => step(1)} sx={{ width: 52, height: 52, bgcolor: 'background.paper', boxShadow: 1 }}>
+          <ChevronRightRoundedIcon fontSize="large" />
+        </IconButton>
       </Stack>
       {q.error && <Alert severity="error">Kunde inte hämta aktiviteter.</Alert>}
-      <Box
-        ref={scroller}
-        onScroll={onScroll}
-        sx={{
-          flex: 1, minHeight: 0, display: 'grid', gridAutoFlow: 'column', gap: `${GAP_PX}px`,
-          gridAutoColumns: `calc((100% - ${Math.floor(VISIBLE) * GAP_PX}px) / ${VISIBLE})`,
-          overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain',
-          scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' },
-        }}
-      >
+      <Box display="grid" gap={1.25} gridTemplateColumns={`repeat(${VISIBLE_DAYS}, minmax(0, 1fr))`} sx={{ flex: 1, minHeight: 0 }}>
         {days.map((d) => {
           const iso = d.format(ISO)
           const isToday = iso === t
-          const items = list.filter((a) => a.date === iso).sort((a, b) => a.title.localeCompare(b.title, 'sv'))
+          const color = WEEKDAY_COLORS[d.isoWeekday() - 1]
+          const items = list.filter((a) => a.date === iso).sort((a, b) => Number(a.isDone) - Number(b.isDone) || a.title.localeCompare(b.title, 'sv'))
+          const done = items.filter((a) => a.isDone).length
           return (
             <Box
               key={iso}
               sx={{
-                scrollSnapAlign: 'start', bgcolor: 'background.paper', borderRadius: '14px', p: 1.25,
-                display: 'flex', flexDirection: 'column', gap: 1, minHeight: 0, overflowY: 'auto',
-                border: '1px solid', borderColor: isToday ? 'primary.main' : 'divider', boxShadow: isToday ? 2 : 0,
-                opacity: iso < t ? 0.7 : 1,
+                display: 'flex', flexDirection: 'column', minHeight: 0, borderRadius: '16px', overflow: 'hidden',
+                bgcolor: `color-mix(in srgb, ${color} 9%, #fff)`,
+                border: isToday ? `3px solid ${color}` : '1px solid', borderColor: isToday ? color : 'divider',
               }}
             >
-              <Stack direction="row" alignItems="center" spacing={1}
-                sx={{ borderBottom: '1px solid', borderColor: 'divider', pb: 0.75 }}>
-                <Box
-                  sx={{
-                    fontSize: 18, fontWeight: 700, width: 36, height: 36, borderRadius: '50%', display: 'grid', placeItems: 'center', flex: 'none',
-                    bgcolor: isToday ? 'primary.main' : 'transparent', color: isToday ? 'primary.contrastText' : 'text.primary',
-                  }}
-                >
-                  {d.date()}
-                </Box>
-                <Box minWidth={0}>
-                  <Typography sx={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, textTransform: 'capitalize' }}>
-                    {isToday ? 'Idag' : d.format('dddd')}
+              <Box sx={{ bgcolor: `color-mix(in srgb, ${color} 30%, #fff)`, px: 1.5, pt: 1, pb: 1.25 }}>
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <Typography sx={{ fontSize: 19, fontWeight: 700, textTransform: 'capitalize', flex: 1, minWidth: 0 }}>
+                    {d.format('dddd')}
                   </Typography>
-                  <Typography sx={{ fontSize: 12, color: 'text.secondary', lineHeight: 1.2 }}>
-                    {d.format('D MMM')}{d.isoWeekday() === 1 ? ` · v. ${d.isoWeek()}` : ''}
-                  </Typography>
-                </Box>
+                  {isToday && (
+                    <Box sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: 12, fontWeight: 700, px: 1, py: 0.25, borderRadius: '8px' }}>
+                      Idag
+                    </Box>
+                  )}
+                </Stack>
+                <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+                  {d.format('D MMMM')}{items.length > 0 ? ` · ${done} av ${items.length} klara` : ''}
+                </Typography>
+                {items.length > 0 && (
+                  <LinearProgress
+                    variant="determinate"
+                    value={(done / items.length) * 100}
+                    color="secondary"
+                    sx={{ mt: 0.75, height: 6, borderRadius: 3, bgcolor: 'rgba(255,255,255,.7)' }}
+                  />
+                )}
+              </Box>
+              <Stack spacing={1} sx={{ p: 1, flex: 1, minHeight: 0, overflowY: 'auto' }}>
+                {items.length === 0 && (
+                  <Typography sx={{ fontSize: 15, color: 'text.secondary', textAlign: 'center', pt: 3 }}>Inget planerat 🌤️</Typography>
+                )}
+                {items.map((a) => <ActivityCard key={a.id} activity={a} compact touchOnly />)}
               </Stack>
-              {items.length === 0 && (
-                <Typography sx={{ fontSize: 14, color: 'text.secondary', textAlign: 'center', pt: 2 }}>Inget planerat</Typography>
-              )}
-              {items.map((a) => <ActivityCard key={a.id} activity={a} compact touchOnly />)}
             </Box>
           )
         })}

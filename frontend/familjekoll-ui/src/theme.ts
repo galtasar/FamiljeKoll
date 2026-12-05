@@ -5,6 +5,9 @@ export const MUTED = '#8A847B'
 export const LINE = '#ECEAE5'
 export const TINT = '#ECEBE7'
 
+// Soft weekday accents for the large-screen (Nest Hub) view, Monday first. Text on top stays INK for contrast.
+export const WEEKDAY_COLORS = ['#F28B6E', '#F2C14E', '#6CC5A1', '#6AAFE6', '#A98BE0', '#F29E4C', '#E57AA8'] as const
+
 const serif = 'Georgia, "Times New Roman", serif'
 
 export const theme = createTheme({
