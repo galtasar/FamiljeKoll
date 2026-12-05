@@ -7,7 +7,6 @@ import { Box, Stack, Typography } from '../ui'
 import { useRange } from '../hooks'
 import { ActivityCard } from '../ActivityCard'
 import { ISO } from '../dates'
-import { WEEKDAY_COLORS } from '../theme'
 
 const VISIBLE_DAYS = 4
 const BACK_TO_TODAY_MS = 60_000
@@ -68,7 +67,6 @@ export function CastWeek() {
         {days.map((d) => {
           const iso = d.format(ISO)
           const isToday = iso === t
-          const color = WEEKDAY_COLORS[d.isoWeekday() - 1]
           const items = list.filter((a) => a.date === iso).sort((a, b) => Number(a.isDone) - Number(b.isDone) || a.title.localeCompare(b.title, 'sv'))
           const done = items.filter((a) => a.isDone).length
           return (
@@ -76,30 +74,30 @@ export function CastWeek() {
               key={iso}
               sx={{
                 display: 'flex', flexDirection: 'column', minHeight: 0, borderRadius: '16px', overflow: 'hidden',
-                bgcolor: `color-mix(in srgb, ${color} 9%, #fff)`,
-                border: isToday ? `3px solid ${color}` : '1px solid', borderColor: isToday ? color : 'divider',
+                bgcolor: 'background.paper', border: isToday ? '2px solid' : '1px solid',
+                borderColor: isToday ? 'secondary.main' : 'divider', boxShadow: isToday ? 3 : 0,
               }}
             >
-              <Box sx={{ bgcolor: `color-mix(in srgb, ${color} 30%, #fff)`, px: 1.5, pt: 1, pb: 1.25 }}>
+              <Box sx={{ bgcolor: isToday ? 'secondary.main' : 'background.default', color: isToday ? 'secondary.contrastText' : 'text.primary', px: 1.5, pt: 1, pb: 1.25 }}>
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <Typography sx={{ fontSize: 19, fontWeight: 700, textTransform: 'capitalize', flex: 1, minWidth: 0 }}>
                     {d.format('dddd')}
                   </Typography>
                   {isToday && (
-                    <Box sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: 12, fontWeight: 700, px: 1, py: 0.25, borderRadius: '8px' }}>
+                    <Box sx={{ bgcolor: 'secondary.contrastText', color: 'secondary.main', fontSize: 12, fontWeight: 700, px: 1, py: 0.25, borderRadius: '8px' }}>
                       Idag
                     </Box>
                   )}
                 </Stack>
-                <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+                <Typography sx={{ fontSize: 13, color: isToday ? 'inherit' : 'text.secondary', opacity: isToday ? 0.85 : 1 }}>
                   {d.format('D MMMM')}{items.length > 0 ? ` · ${done} av ${items.length} klara` : ''}
                 </Typography>
                 {items.length > 0 && (
                   <LinearProgress
                     variant="determinate"
                     value={(done / items.length) * 100}
-                    color="secondary"
-                    sx={{ mt: 0.75, height: 6, borderRadius: 3, bgcolor: 'rgba(255,255,255,.7)' }}
+                    color={isToday ? 'inherit' : 'secondary'}
+                    sx={{ mt: 0.75, height: 6, borderRadius: 3, bgcolor: isToday ? 'rgba(255,255,255,.3)' : 'divider' }}
                   />
                 )}
               </Box>
