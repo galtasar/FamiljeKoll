@@ -22,6 +22,7 @@ Från terminal: `dotnet publish src/FamiljeKoll.Api -c Release -o publish`
 | `Authorization__AllowedEmails__0`, `__1`, … | E-postadresser som får använda appen |
 | `Authentication__Google__ClientId` / `__ClientSecret` | Från Google Cloud Console (valfritt) |
 | `Authentication__Microsoft__ClientId` / `__ClientSecret` | Från Entra ID app registration (valfritt) |
+| `Cast__DeviceKeys__solbritt` | Hemlig nyckel för Raspberry Pi:n (röststart, se `PI.md`). Minst 32 tecken, valfritt |
 | `Cast__ApplicationId` | Behövs normalt inte: `2F006512` ligger i `appsettings.Production.json` (ej hemligt). Sätt bara för att åsidosätta |
 
 Minst en inloggningsleverantör måste konfigureras. Redirect-URI:er:

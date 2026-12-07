@@ -1,0 +1,2 @@
+# Files that run on the Raspberry Pi need Unix line endings.
+pi/** text eol=lf

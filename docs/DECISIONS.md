@@ -17,3 +17,4 @@
 | 13 | En familj per installation | Enklast |
 | 14 | Poäng ges till varje ansvarig vid klar (annars till den som markerade) – **antagande** | Enkelt och rättvist; bekräftas |
 | 15 | Cast till Nest Hub: egen Web Receiver (`/cast.html`), opublicerad Cast-app, fast veckovy med klarmarkering. Mottagaren får en Data Protection-signerad bearer-token (12 h, förnybar, max 7 dagar) som bara når `[AllowCast]`-endpoints | Mottagaren kan inte logga in med OIDC; token i header ger inget CSRF-problem. DP-nycklar persisteras automatiskt av App Service (`%HOME%\ASP.NET\DataProtection-Keys`) |
+| 16 | Röststart på Nest Hub via Raspberry Pi: Google Home-rutin sätter volym 7 %, Pi:n (pychromecast) ser det, återställer volymen och castar; valfritt schema. Pi:n har egen nyckel som bara ger cast-token | Google Assistant kan inte starta en egen Cast-app; Pi Zero kan inte köra Home Assistant/Matter. Gratis och helt lokalt |

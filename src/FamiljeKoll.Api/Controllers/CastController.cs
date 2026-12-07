@@ -14,6 +14,13 @@ public class CastController(CastTokens tokens) : ControllerBase
     public IActionResult Issue() =>
         AuthSetup.EmailOf(User) is { } email ? Ok(tokens.Issue(email)) : Forbid();
 
+    // A configured device (Raspberry Pi) exchanges its key for a cast token to hand to the Hub.
+    [HttpPost("device-token"), AllowAnonymous]
+    public IActionResult IssueForDevice([FromHeader(Name = CastDevices.KeyHeader)] string? key, [FromServices] IConfiguration config) =>
+        CastDevices.Authenticate(config, key) is { } device
+            ? Ok(tokens.Issue(CastDevices.EmailPrefix + device))
+            : Unauthorized();
+
     // The receiver renews its token; the original cast start is kept so the 7-day limit holds.
     // (With local dev auth disabled the caller is not a cast principal and simply gets a fresh token.)
     [HttpPost("token/refresh"), AllowCast]

@@ -15,3 +15,6 @@ appsettings.Local.json
 *.log
 publish/
 TestResults/
+
+# Python
+__pycache__/
