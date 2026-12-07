@@ -140,7 +140,8 @@ public class FamilyHandler(IConfiguration config) : AuthorizationHandler<FamilyR
             && (context.Resource as HttpContext)?.GetEndpoint()?.Metadata.GetMetadata<AllowCastAttribute>() is null)
             return Task.CompletedTask;
 
-        if (AuthSetup.IsAllowed(context.User, AuthSetup.LoadAllowed(config)))
+        if (AuthSetup.IsAllowed(context.User, AuthSetup.LoadAllowed(config))
+            || (CastAuthHandler.IsCastPrincipal(context.User) && CastDevices.IsKnownDevice(config, AuthSetup.EmailOf(context.User))))
             context.Succeed(requirement);
         return Task.CompletedTask;
     }

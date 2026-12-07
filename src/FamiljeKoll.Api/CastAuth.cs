@@ -16,6 +16,38 @@ public sealed class AllowCastAttribute : Attribute;
 
 public record CastTokenResult(string Token, DateTimeOffset ExpiresAt);
 
+/// <summary>
+/// Devices (e.g. a Raspberry Pi that starts the cast on voice command) configured under Cast:DeviceKeys:&lt;name&gt; = &lt;key&gt;.
+/// A device key can only be exchanged for a cast token. Removing the key revokes the device's tokens.
+/// </summary>
+public static class CastDevices
+{
+    public const string EmailPrefix = "device:";
+    public const string KeyHeader = "X-Device-Key";
+    private const int MinKeyLength = 32;
+
+    private static IEnumerable<(string Name, string Key)> Load(IConfiguration config) =>
+        config.GetSection("Cast:DeviceKeys").GetChildren()
+            .Where(c => c.Value is { Length: >= MinKeyLength })
+            .Select(c => (c.Key.ToLowerInvariant(), c.Value!));
+
+    /// <summary>Returns the device name for a valid key (constant-time comparison), otherwise null.</summary>
+    public static string? Authenticate(IConfiguration config, string? key)
+    {
+        if (string.IsNullOrEmpty(key)) return null;
+        var given = System.Text.Encoding.UTF8.GetBytes(key);
+        string? match = null;
+        foreach (var (name, expected) in Load(config))
+            if (CryptographicOperations.FixedTimeEquals(given, System.Text.Encoding.UTF8.GetBytes(expected)))
+                match = name;
+        return match;
+    }
+
+    public static bool IsKnownDevice(IConfiguration config, string? email) =>
+        email is not null && email.StartsWith(EmailPrefix, StringComparison.Ordinal)
+        && Load(config).Any(d => d.Name == email[EmailPrefix.Length..]);
+}
+
 public record CastTokenPayload(string Email, DateTimeOffset CastStartedAt, DateTimeOffset ExpiresAt);
 
 /// <summary>
