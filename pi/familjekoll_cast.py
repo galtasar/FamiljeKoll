@@ -131,9 +131,16 @@ class Runner:
             else:
                 self.idle_since = None
 
-    def start_familjekoll(self, reason: str) -> None:
+    def start_familjekoll(self, reason: str, bring_to_front: bool = False) -> None:
         log.info("Startar FamiljeKoll (%s)", reason)
         token = fetch_token(self.cfg)
+        if bring_to_front and self.cast.app_id == self.cfg.app_id:
+            # Already running (possibly in the background, e.g. under "Media"): restart it so it comes to the front.
+            log.info("FamiljeKoll är redan igång – startar om den så att den visas")
+            self.cast.quit_app()
+            deadline = time.monotonic() + 10
+            while self.cast.app_id == self.cfg.app_id and time.monotonic() < deadline:
+                time.sleep(0.5)
         launched = threading.Event()
         self.controller.launch(callback_function=lambda ok, _resp: ok and launched.set())
         if not launched.wait(30):
@@ -164,7 +171,7 @@ class Runner:
                 if triggered:
                     if restore is not None:
                         self.cast.set_volume(restore)
-                    self.start_familjekoll("röst")
+                    self.start_familjekoll("röst", bring_to_front=True)
                     with self.lock:
                         self.triggered = False
 
