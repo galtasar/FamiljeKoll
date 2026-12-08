@@ -68,6 +68,14 @@ class TriggerTests(unittest.TestCase):
         self.status(0.07)
         self.assertTrue(self.runner.triggered)
 
+    def test_already_at_trigger_volume_when_connecting_does_not_fire(self):
+        self.status(0.07)
+        self.assertFalse(self.runner.triggered)
+        self.status(0.33)
+        self.status(0.07)
+        self.assertTrue(self.runner.triggered)
+        self.assertEqual(self.runner.restore_volume, 0.33)
+
     def test_other_volumes_do_not_trigger(self):
         for v in (0.1, 0.3, 0.5):
             self.status(v)

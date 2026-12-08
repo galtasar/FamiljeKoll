@@ -12,7 +12,11 @@ sudo mkdir -p /opt/familjekoll-cast
 sudo /opt/familjekoll-cast/venv/bin/pip install -q --upgrade "pychromecast==14.1.1"
 sudo install -m 644 familjekoll_cast.py /opt/familjekoll-cast/
 
-if [ ! -f /etc/familjekoll-cast.env ]; then
+if [ -f familjekoll-cast.env ]; then
+  # Prepared settings (contains the device key): install them and remove the copy from the home folder.
+  sudo install -m 600 familjekoll-cast.env /etc/familjekoll-cast.env
+  rm -f familjekoll-cast.env
+elif [ ! -f /etc/familjekoll-cast.env ]; then
   sudo install -m 600 familjekoll-cast.env.example /etc/familjekoll-cast.env
   echo
   echo ">> Fyll i FK_URL och FK_DEVICE_KEY:  sudo nano /etc/familjekoll-cast.env"
