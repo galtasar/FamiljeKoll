@@ -1,10 +1,10 @@
 # FamiljeKoll på Nest Hub via Raspberry Pi
 
 En Raspberry Pi i hemnätverket startar FamiljeKoll på Nest Hubben:
-- **Röst:** "Hey Google, familjekoll" → en Google Home-rutin sätter Hubbens volym till 7 % → Pi:n ser det,
+- **Röst:** "Hey Google, veckoschemat" → en Google Home-rutin sätter Hubbens volym till 7 % → Pi:n ser det,
   återställer volymen och castar FamiljeKoll. (Hubbens knappar går i steg om 10 %, så 7 % uppstår inte av misstag.)
-- **Schema (valfritt):** inom ett tidsfönster (t.ex. 06:30–21:00) castas FamiljeKoll när Hubben varit ledig i 5 minuter,
-  och stängs när fönstret tar slut.
+- **Schema (valfritt, av som standard):** med `FK_SCHEDULE` (t.ex. `06:30-21:00`) castas FamiljeKoll när Hubben varit
+  ledig i 5 minuter inom fönstret, och stängs när fönstret tar slut.
 
 Pi:n loggar in med en egen nyckel som **endast** kan bytas mot samma begränsade cast-token som Hubben får
 (se `GUARDRAILS.md` §5). Tas nyckeln bort slutar Pi:ns tokens att fungera.
@@ -29,10 +29,13 @@ Uppdatera: kopiera mappen igen och kör `./install.sh` (inställningarna i `/etc
 
 ## 3. Rutin i Google Home-appen
 Automatiseringar → Lägg till → Hushåll:
-- **Startare:** "När jag säger till Google…" → `familjekoll`
+- **Startare:** "När jag säger till Google…" → t.ex. `veckoschemat`. Undvik inbyggda kommandon
+  (t.ex. "att göra", "visa", "påminn") – de går före rutinen. "familjekoll" uppfattades ofta fel.
 - **Åtgärd:** Justera Google-enheter → Volym → **7 %** → välj Nest Hubben (Hall)
 
-Testa: "Hey Google, familjekoll". Assistenten svarar kort, och efter några sekunder visas veckan och volymen är tillbaka.
+Testa: "Hey Google, veckoschemat". Assistenten svarar kort, och efter några sekunder visas veckan och volymen är tillbaka.
+
+Stänga: "Hey Google, stopp", svep in från vänsterkanten, eller *Sluta casta* i Google Home-appen.
 
 ## Felsökning
 - `journalctl -u familjekoll-cast -n 50` – senaste händelserna.

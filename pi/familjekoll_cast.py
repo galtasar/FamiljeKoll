@@ -106,7 +106,7 @@ class Runner:
         self.wake = threading.Event()
         self.lock = threading.Lock()
         self.last_volume: float | None = None  # last volume that was not the trigger
-        self.prev_volume: float | None = None  # last volume seen at all
+        self.prev_volume: float | None = None  # last volume seen at all; None until the first status (= baseline)
         self.restore_volume: float | None = None
         self.triggered = False
         self.idle_since: float | None = None
@@ -114,8 +114,10 @@ class Runner:
     def new_cast_status(self, status) -> None:
         with self.lock:
             volume = status.volume_level
-            # Fire only when the volume changes *to* the trigger value, not on every status while it stays there.
-            if is_trigger(volume, self.cfg.trigger_volume) and not is_trigger(self.prev_volume, self.cfg.trigger_volume):
+            # Fire only when the volume changes *to* the trigger value. The first status after connecting is just the
+            # starting point (the Hub may already be at the trigger volume), and staying there does not fire again.
+            if (self.prev_volume is not None and is_trigger(volume, self.cfg.trigger_volume)
+                    and not is_trigger(self.prev_volume, self.cfg.trigger_volume)):
                 log.info("Röst-trigger (volym %.2f)", volume)
                 self.triggered = True
                 self.restore_volume = self.last_volume
@@ -194,8 +196,8 @@ def main() -> None:
         time.sleep(30)
     cast = casts[0]
     cast.wait()
-    log.info("Ansluten till %s (%s). Trigger-volym %.2f, schema %s",
-             cfg.hub_name, cast.cast_info.host, cfg.trigger_volume, cfg.schedule or "av")
+    schedule = f"{cfg.schedule[0]:%H:%M}–{cfg.schedule[1]:%H:%M}" if cfg.schedule else "av"
+    log.info("Ansluten till %s (%s). Trigger-volym %.2f, schema %s", cfg.hub_name, cast.cast_info.host, cfg.trigger_volume, schedule)
     runner = Runner(cfg, cast)
     if cast.status:
         runner.new_cast_status(cast.status)
