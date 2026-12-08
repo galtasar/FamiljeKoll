@@ -3,7 +3,6 @@ using System;
 using FamiljeKoll.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
@@ -16,52 +15,48 @@ partial class FamiljeKollDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261121225934_RemoveEmoji";
+    public override string LastMigrationId => "20261208194627_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
-
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
 
         modelBuilder.Entity("FamiljeKoll.Domain.Models.Activity", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<Guid?>("CategoryId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<Guid?>("CompletedByMemberId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateOnly>("Date")
-                    .HasColumnType("date");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime?>("DoneAt")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("IsDone")
-                    .HasColumnType("bit");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("Notes")
                     .HasMaxLength(1000)
-                    .HasColumnType("nvarchar(1000)");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("Points")
-                    .HasColumnType("int");
+                    .HasColumnType("INTEGER");
 
                 b.Property<Guid?>("RecurringPatternId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasMaxLength(120)
-                    .HasColumnType("nvarchar(120)");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -77,10 +72,10 @@ partial class FamiljeKollDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("FamiljeKoll.Domain.Models.ActivityMember", b =>
             {
                 b.Property<Guid>("ActivityId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<Guid>("MemberId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("ActivityId", "MemberId");
 
@@ -93,20 +88,20 @@ partial class FamiljeKollDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Color")
                     .IsRequired()
                     .HasMaxLength(9)
-                    .HasColumnType("nvarchar(9)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("SortOrder")
-                    .HasColumnType("int");
+                    .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
 
@@ -168,23 +163,23 @@ partial class FamiljeKollDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Color")
                     .IsRequired()
                     .HasMaxLength(9)
-                    .HasColumnType("nvarchar(9)");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("IsArchived")
-                    .HasColumnType("bit");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("SortOrder")
-                    .HasColumnType("int");
+                    .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
 
@@ -195,21 +190,21 @@ partial class FamiljeKollDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateOnly?>("EndDate")
-                    .HasColumnType("date");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Frequency")
                     .IsRequired()
                     .HasMaxLength(10)
-                    .HasColumnType("nvarchar(10)");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateOnly>("GeneratedUntil")
-                    .HasColumnType("date");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("Interval")
-                    .HasColumnType("int");
+                    .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
 

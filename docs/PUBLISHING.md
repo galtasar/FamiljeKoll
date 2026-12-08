@@ -12,13 +12,13 @@ Från terminal: `dotnet publish src/FamiljeKoll.Api -c Release -o publish`
 (lägg till `-p:SkipFrontendBuild=true` om frontenden redan är byggd).
 
 ## Azure (du skapar resurserna)
-- **App Service** (Windows eller Linux, .NET 11 – annars self-contained publicering eller .NET 10 fallback, se `DECISIONS.md`).
-- **Azure SQL Database** (gratis-erbjudandet räcker). Första anropet efter paus kan vara långsamt; appen försöker om automatiskt.
+- **App Service** (Linux, .NET 11). Ingen separat databas: SQLite-filen ligger på App Services beständiga lagring (`/home/data`).
+  Kör bara **en** instans (Free/Basic utan skalning).
 
 ### App Service → Environment variables
 | Namn | Värde |
 |---|---|
-| `ConnectionStrings__DefaultConnection` | Anslutningssträng till Azure SQL (type: SQLAzure) |
+| `ConnectionStrings__DefaultConnection` | `Data Source=/home/data/familjekoll.db` (app setting, inte under "Connection strings") |
 | `Authorization__AllowedEmails__0`, `__1`, … | E-postadresser som får använda appen |
 | `Authentication__Google__ClientId` / `__ClientSecret` | Från Google Cloud Console (valfritt) |
 | `Authentication__Microsoft__ClientId` / `__ClientSecret` | Från Entra ID app registration (valfritt) |
@@ -39,15 +39,19 @@ Minst en inloggningsleverantör måste konfigureras. Redirect-URI:er:
 5. Öppna appen i Chrome (dator/Android) på samma nätverk → Cast-ikonen i toppfältet → välj Hubben.
 Felsökning: `chrome://inspect` → *Configure* → `<hubbens-ip>:9222` (endast registrerade testenheter).
 
-### Databasmigrering (manuellt)
-Produktionsdatabasen migreras aldrig automatiskt. Kör `sql-scripts/migrate.sql` (idempotent) mot Azure SQL, t.ex. i Azure Portal Query editor eller Rider Database-verktyget, **före** du publicerar en ny version som ändrar modellen.
+### Databas, migrationer och säkerhetskopior
+- **Migrationer** körs automatiskt när appen startar. Innan dess kopieras databasen till `/home/data/backups/pre-migration-<tid>.db`.
+- **Säkerhetskopia** görs dagligen (när appen är vaken) till `/home/data/backups/familjekoll-<tid>.db`; de 14 senaste sparas.
+- **Ladda ner en kopia:** Azure-portalen → App Service → *Advanced Tools (Kudu)* → *Go* → *Bash* eller *File Manager* →
+  `/home/data/backups/` → ladda ner. Gör det då och då och spara på annat ställe (skyddar om hela App Service försvinner).
+- **Återställa:** stoppa appen, ersätt `/home/data/familjekoll.db` med en kopia, starta appen.
+- **Keep-alive:** App Service Free somnar efter ~20 min. Raspberry Pi:n anropar appen var 10:e minut 06–22 (`FK_KEEPALIVE`, se `PI.md`).
 
-Skapa ny migration och uppdatera skriptet:
+Ny migration:
 ```
 dotnet dotnet-ef migrations add <Namn> --project src/FamiljeKoll.Repository --startup-project src/FamiljeKoll.Api
-dotnet dotnet-ef migrations script --idempotent --project src/FamiljeKoll.Repository --startup-project src/FamiljeKoll.Api -o sql-scripts/migrate.sql
 ```
 
 ## Lokalt
-- **Aspire:** kör `FamiljeKoll.AppHost` (kräver Docker för SQL Server). Startar API (utan inloggning) och Vite-frontenden; öppna `ui` i Aspire-dashboarden.
+- **Aspire:** kör `FamiljeKoll.AppHost` (ingen Docker behövs; databasen är en fil i `%LOCALAPPDATA%\FamiljeKoll`). Startar API (utan inloggning) och Vite-frontenden; öppna `ui` i Aspire-dashboarden.
 - **Manuellt:** starta API (`https`-profilen, port 5018/7227) och kör `npm run dev` i `frontend/familjekoll-ui`.

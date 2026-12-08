@@ -57,6 +57,7 @@ class Config:
     trigger_volume: float = 0.07
     schedule: tuple[dtime, dtime] | None = None
     idle_minutes: float = 5
+    keepalive: tuple[dtime, dtime] | None = None
 
     @staticmethod
     def from_env(env: dict[str, str]) -> Config:
@@ -71,6 +72,7 @@ class Config:
             trigger_volume=float(env.get("FK_TRIGGER_VOLUME") or 0.07),
             schedule=parse_window(env.get("FK_SCHEDULE")),
             idle_minutes=float(env.get("FK_IDLE_MINUTES") or 5),
+            keepalive=parse_window(env.get("FK_KEEPALIVE")),
         )
 
 
@@ -84,6 +86,16 @@ def fetch_token(cfg: Config) -> str:
     )
     with urllib.request.urlopen(req, timeout=20) as res:
         return json.load(res)["token"]
+
+
+KEEPALIVE_EVERY_S = 10 * 60
+
+
+def ping(cfg: Config) -> None:
+    """Light anonymous request that keeps the App Service (free plan) from going to sleep."""
+    req = urllib.request.Request(f"{cfg.url}/api/public-config", headers={"User-Agent": "familjekoll-cast"})
+    with urllib.request.urlopen(req, timeout=60) as res:
+        res.read()
 
 
 # --- Cast --------------------------------------------------------------------------------------------------------
@@ -161,8 +173,15 @@ class Runner:
 
     def run(self) -> None:
         was_in_window = False
+        last_ping = float("-inf")
         while True:
             self.wake.wait(timeout=30)
+            if in_window(datetime.now().time(), self.cfg.keepalive) and time.monotonic() - last_ping >= KEEPALIVE_EVERY_S:
+                last_ping = time.monotonic()
+                try:
+                    ping(self.cfg)
+                except Exception as e:
+                    log.warning("Keep-alive misslyckades: %s", e)
             self.wake.clear()
             try:
                 with self.lock:
@@ -203,8 +222,9 @@ def main() -> None:
         time.sleep(30)
     cast = casts[0]
     cast.wait()
-    schedule = f"{cfg.schedule[0]:%H:%M}–{cfg.schedule[1]:%H:%M}" if cfg.schedule else "av"
-    log.info("Ansluten till %s (%s). Trigger-volym %.2f, schema %s", cfg.hub_name, cast.cast_info.host, cfg.trigger_volume, schedule)
+    fmt = lambda w: f"{w[0]:%H:%M}–{w[1]:%H:%M}" if w else "av"  # noqa: E731
+    log.info("Ansluten till %s (%s). Trigger-volym %.2f, schema %s, keep-alive %s",
+             cfg.hub_name, cast.cast_info.host, cfg.trigger_volume, fmt(cfg.schedule), fmt(cfg.keepalive))
     runner = Runner(cfg, cast)
     if cast.status:
         runner.new_cast_status(cast.status)

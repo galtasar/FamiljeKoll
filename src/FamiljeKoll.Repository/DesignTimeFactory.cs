@@ -8,6 +8,6 @@ public class DesignTimeFactory : IDesignTimeDbContextFactory<FamiljeKollDbContex
 {
     public FamiljeKollDbContext CreateDbContext(string[] args) =>
         new(new DbContextOptionsBuilder<FamiljeKollDbContext>()
-            .UseSqlServer("Server=localhost;Database=FamiljeKoll;Trusted_Connection=True;TrustServerCertificate=True")
+            .UseSqlite("Data Source=design-time.db")
             .Options);
 }

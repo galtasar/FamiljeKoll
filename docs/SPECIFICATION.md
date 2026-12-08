@@ -77,7 +77,7 @@ Alla övriga endpoints kräver autentisering och tillåten e-post. Servervalider
 | Del | Val |
 |---|---|
 | Backend | C# / .NET 11 (senaste stabila; fallback .NET 10 LTS vid problem), ASP.NET Core controllers, EF Core |
-| Databas | Azure SQL Database (gratis-erbjudande); lokalt SQL Server-container via Aspire |
+| Databas | SQLite-fil (Azure: `/home/data/familjekoll.db` på App Service; lokalt i användarens app-data) |
 | Frontend | React 19, TypeScript, Vite, Material UI (eget färgglatt tema), TanStack Query, react-router, dayjs |
 | Orkestrering lokalt | .NET Aspire (AppHost + ServiceDefaults) |
 | Inloggning | OpenID Connect med Google och Microsoft; e-post-allowlist i konfiguration |
@@ -96,7 +96,7 @@ src/
 frontend/familjekoll-ui        React-appen
 tests/                         Enhets- och integrationstester
 docs/                          Dessa dokument
-sql-scripts/migrate.sql        Idempotent migreringsscript (körs manuellt)
+pi/                           Raspberry Pi-tjänst (röststart, keep-alive), se docs/PI.md
 ```
 
 ## 7. Publicering
@@ -106,5 +106,4 @@ sql-scripts/migrate.sql        Idempotent migreringsscript (körs manuellt)
 
 ## 8. Öppna punkter
 - Poängmodellen enligt ovan – bekräfta.
-- Villkor/begränsningar för Azure SQL gratis-erbjudandet (autopaus ger långsam första förfrågan → retry).
 - Bekräfta .NET 11-stöd i installerad Rider och på vald App Service-plan.

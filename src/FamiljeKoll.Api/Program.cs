@@ -20,25 +20,33 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 
 builder.AddFamilyAuth();
 
-// Without Aspire there is no connection string; tell the developer how to get one instead of failing cryptically.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (string.IsNullOrWhiteSpace(connectionString) && builder.Environment.IsDevelopment())
-    Console.WriteLine("WARNING: No ConnectionStrings:DefaultConnection. Start FamiljeKoll.AppHost (Docker) instead of the Api project, " +
-                      "or set the connection string in appsettings.Development.json.");
-
-builder.Services.AddDbContext<FamiljeKollDbContext>(options =>
-    options.UseSqlServer(
-        connectionString,
-        sql => sql.EnableRetryOnFailure(maxRetryCount: 6, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null)));
+// SQLite file. Azure: Data Source=/home/data/familjekoll.db (persistent storage). Locally the AppHost sets it;
+// running the Api project alone falls back to a file in local app data. Read when the DbContext is created.
+builder.Services.AddDbContext<FamiljeKollDbContext>((sp, options) =>
+{
+    var connectionString = sp.GetRequiredService<IConfiguration>().GetConnectionString("DefaultConnection");
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        if (!builder.Environment.IsDevelopment())
+            throw new InvalidOperationException("ConnectionStrings:DefaultConnection saknas (t.ex. Data Source=/home/data/familjekoll.db).");
+        connectionString = "Data Source=" + Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FamiljeKoll", "familjekoll.db");
+    }
+    options.UseSqlite(connectionString);
+});
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IActivityRepository, ActivityRepository>();
+builder.Services.AddScoped<IDatabaseRepository, DatabaseRepository>();
+builder.Services.AddScoped<IDatabaseService>(sp => new DatabaseService(
+    sp.GetRequiredService<IDatabaseRepository>(), sp.GetRequiredService<TimeProvider>(), builder.Configuration["Database:BackupDirectory"]));
 builder.Services.AddScoped<IMemberService, MemberService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IActivityService, ActivityService>();
 builder.Services.AddHostedService<SeriesExtensionWorker>();
+builder.Services.AddHostedService<DatabaseBackupWorker>();
 
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
@@ -51,22 +59,18 @@ var app = builder.Build();
 app.UseForwardedHeaders();
 app.UseExceptionHandler();
 
+// Migrations run at startup in every environment; the database file is copied first (see DatabaseService).
+using (var scope = app.Services.CreateScope())
+{
+    var applied = await scope.ServiceProvider.GetRequiredService<IDatabaseService>().MigrateAsync();
+    if (applied.Count > 0) app.Logger.LogInformation("Applied migrations: {Migrations}", string.Join(", ", applied));
+    if (app.Environment.IsDevelopment())
+        await DevDataSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<FamiljeKollDbContext>());
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-
-    // Development only: auto-migrate and seed. Deployed databases are migrated manually (sql-scripts/migrate.sql).
-    try
-    {
-        using var scope = app.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<FamiljeKollDbContext>();
-        await db.Database.MigrateAsync();
-        await DevDataSeeder.SeedAsync(db);
-    }
-    catch (Exception ex)
-    {
-        app.Logger.LogError(ex, "Migration/seed failed - API starts but the database may be unavailable.");
-    }
 }
 else
 {

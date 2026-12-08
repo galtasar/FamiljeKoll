@@ -1,13 +1,10 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var sql = builder.AddSqlServer("sql")
-    .WithDataVolume("familjekoll-sqlserver-data")
-    .WithLifetime(ContainerLifetime.Persistent);
-var db = sql.AddDatabase("DefaultConnection", "FamiljeKoll");
+// SQLite file in the user's local app data, so it survives rebuilds and is not inside the repo.
+var dbPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FamiljeKoll", "familjekoll.db");
 
 var api = builder.AddProject<Projects.FamiljeKoll_Api>("api")
-    .WithReference(db)
-    .WaitFor(db)
+    .WithEnvironment("ConnectionStrings__DefaultConnection", $"Data Source={dbPath}")
     .WithEnvironment("Authentication__DisableAuth", "true") // local development only
     .WithExternalHttpEndpoints();
 
