@@ -10,7 +10,6 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.JavaScript" Version="17.0.0" />
-    <PackageReference Include="Aspire.Hosting.SqlServer" Version="17.0.0" />
     <ProjectReference Include="..\FamiljeKoll.Api\FamiljeKoll.Api.csproj" />
   </ItemGroup>
 

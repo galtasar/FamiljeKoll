@@ -36,6 +36,9 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(cfg.url, "https://x")
         self.assertEqual(cfg.app_id, "2F006512")
         self.assertEqual(cfg.schedule, (dtime(6, 30), dtime(21, 0)))
+        self.assertIsNone(cfg.keepalive)
+        cfg = Config.from_env({"FK_URL": "https://x", "FK_DEVICE_KEY": "k", "FK_KEEPALIVE": "06:00-22:00"})
+        self.assertEqual(cfg.keepalive, (dtime(6, 0), dtime(22, 0)))
 
 
 class FakeCast:

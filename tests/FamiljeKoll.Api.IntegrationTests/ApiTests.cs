@@ -27,7 +27,7 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Production");
         builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["ConnectionStrings:DefaultConnection"] = "Server=unused",
+            ["ConnectionStrings:DefaultConnection"] = "Data Source=:memory:",
             ["Authorization:AllowedEmails:0"] = "familj@example.com",
             ["Authentication:Google:ClientId"] = "test-client",
             ["Authentication:Google:ClientSecret"] = "test-secret",

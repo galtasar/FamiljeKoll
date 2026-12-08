@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace FamiljeKoll.Repository.Migrations;
 
 /// <inheritdoc />
-public partial class _20261120203957_InitialCreate : Migration
+public partial class _20261208194627_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -17,11 +17,10 @@ public partial class _20261120203957_InitialCreate : Migration
             name: "Categories",
             columns: table => new
             {
-                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                Color = table.Column<string>(type: "nvarchar(9)", maxLength: 9, nullable: false),
-                Emoji = table.Column<string>(type: "nvarchar(16)", maxLength: 16, nullable: false),
-                SortOrder = table.Column<int>(type: "int", nullable: false)
+                Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
+                Color = table.Column<string>(type: "TEXT", maxLength: 9, nullable: false),
+                SortOrder = table.Column<int>(type: "INTEGER", nullable: false)
             },
             constraints: table =>
             {
@@ -32,12 +31,11 @@ public partial class _20261120203957_InitialCreate : Migration
             name: "Members",
             columns: table => new
             {
-                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                Color = table.Column<string>(type: "nvarchar(9)", maxLength: 9, nullable: false),
-                Emoji = table.Column<string>(type: "nvarchar(16)", maxLength: 16, nullable: false),
-                SortOrder = table.Column<int>(type: "int", nullable: false),
-                IsArchived = table.Column<bool>(type: "bit", nullable: false)
+                Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
+                Color = table.Column<string>(type: "TEXT", maxLength: 9, nullable: false),
+                SortOrder = table.Column<int>(type: "INTEGER", nullable: false),
+                IsArchived = table.Column<bool>(type: "INTEGER", nullable: false)
             },
             constraints: table =>
             {
@@ -48,11 +46,11 @@ public partial class _20261120203957_InitialCreate : Migration
             name: "RecurringPatterns",
             columns: table => new
             {
-                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                Frequency = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                Interval = table.Column<int>(type: "int", nullable: false),
-                EndDate = table.Column<DateOnly>(type: "date", nullable: true),
-                GeneratedUntil = table.Column<DateOnly>(type: "date", nullable: false)
+                Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                Frequency = table.Column<string>(type: "TEXT", maxLength: 10, nullable: false),
+                Interval = table.Column<int>(type: "INTEGER", nullable: false),
+                EndDate = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                GeneratedUntil = table.Column<DateOnly>(type: "TEXT", nullable: false)
             },
             constraints: table =>
             {
@@ -63,16 +61,16 @@ public partial class _20261120203957_InitialCreate : Migration
             name: "Activities",
             columns: table => new
             {
-                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                Title = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
-                Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                Date = table.Column<DateOnly>(type: "date", nullable: false),
-                IsDone = table.Column<bool>(type: "bit", nullable: false),
-                DoneAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                CompletedByMemberId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                Points = table.Column<int>(type: "int", nullable: false),
-                CategoryId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                RecurringPatternId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                Title = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
+                Notes = table.Column<string>(type: "TEXT", maxLength: 1000, nullable: true),
+                Date = table.Column<DateOnly>(type: "TEXT", nullable: false),
+                IsDone = table.Column<bool>(type: "INTEGER", nullable: false),
+                DoneAt = table.Column<DateTime>(type: "TEXT", nullable: true),
+                CompletedByMemberId = table.Column<Guid>(type: "TEXT", nullable: true),
+                Points = table.Column<int>(type: "INTEGER", nullable: false),
+                CategoryId = table.Column<Guid>(type: "TEXT", nullable: true),
+                RecurringPatternId = table.Column<Guid>(type: "TEXT", nullable: true)
             },
             constraints: table =>
             {
@@ -94,8 +92,8 @@ public partial class _20261120203957_InitialCreate : Migration
             name: "ActivityMembers",
             columns: table => new
             {
-                ActivityId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                MemberId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                ActivityId = table.Column<Guid>(type: "TEXT", nullable: false),
+                MemberId = table.Column<Guid>(type: "TEXT", nullable: false)
             },
             constraints: table =>
             {
@@ -116,16 +114,16 @@ public partial class _20261120203957_InitialCreate : Migration
 
         migrationBuilder.InsertData(
             table: "Categories",
-            columns: new[] { "Id", "Color", "Emoji", "Name", "SortOrder" },
+            columns: new[] { "Id", "Color", "Name", "SortOrder" },
             values: new object[,]
             {
-                { new Guid("00000000-0000-0000-0000-000000000001"), "#FF8A65", "🏠", "Hem", 1 },
-                { new Guid("00000000-0000-0000-0000-000000000002"), "#4DD0E1", "🧹", "Städ", 2 },
-                { new Guid("00000000-0000-0000-0000-000000000003"), "#81C784", "🌱", "Trädgård", 3 },
-                { new Guid("00000000-0000-0000-0000-000000000004"), "#7986CB", "🚗", "Bil", 4 },
-                { new Guid("00000000-0000-0000-0000-000000000005"), "#FFD54F", "📚", "Skola", 5 },
-                { new Guid("00000000-0000-0000-0000-000000000006"), "#F06292", "🍽️", "Mat", 6 },
-                { new Guid("00000000-0000-0000-0000-000000000007"), "#A1887F", "⭐", "Övrigt", 7 }
+                { new Guid("00000000-0000-0000-0000-000000000001"), "#FF8A65", "Hem", 1 },
+                { new Guid("00000000-0000-0000-0000-000000000002"), "#4DD0E1", "Städ", 2 },
+                { new Guid("00000000-0000-0000-0000-000000000003"), "#81C784", "Trädgård", 3 },
+                { new Guid("00000000-0000-0000-0000-000000000004"), "#7986CB", "Bil", 4 },
+                { new Guid("00000000-0000-0000-0000-000000000005"), "#FFD54F", "Skola", 5 },
+                { new Guid("00000000-0000-0000-0000-000000000006"), "#F06292", "Mat", 6 },
+                { new Guid("00000000-0000-0000-0000-000000000007"), "#A1887F", "Övrigt", 7 }
             });
 
         migrationBuilder.CreateIndex(

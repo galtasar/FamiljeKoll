@@ -6,6 +6,9 @@ En Raspberry Pi i hemnätverket startar FamiljeKoll på Nest Hubben:
 - **Schema (valfritt, av som standard):** med `FK_SCHEDULE` (t.ex. `06:30-21:00`) castas FamiljeKoll när Hubben varit
   ledig i 5 minuter inom fönstret, och stängs när fönstret tar slut.
 
+- **Keep-alive:** `FK_KEEPALIVE` (t.ex. `06:00-22:00`) – Pi:n anropar FamiljeKoll var 10:e minut så att App Service
+  (gratisplan) inte somnar och veckan visas direkt.
+
 Pi:n loggar in med en egen nyckel som **endast** kan bytas mot samma begränsade cast-token som Hubben får
 (se `GUARDRAILS.md` §5). Tas nyckeln bort slutar Pi:ns tokens att fungera.
 

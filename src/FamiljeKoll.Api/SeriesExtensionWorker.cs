@@ -18,7 +18,7 @@ public class SeriesExtensionWorker(IServiceScopeFactory scopes, ILogger<SeriesEx
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                // Database may be paused/unavailable (e.g. Azure SQL free tier); retry soon.
+                // Database may be busy or unavailable; retry soon.
                 logger.LogWarning(ex, "Series extension failed; retrying in 10 minutes.");
                 wait = TimeSpan.FromMinutes(10);
             }

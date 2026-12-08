@@ -21,10 +21,11 @@
 11. Håll beroenden uppdaterade; kör `dotnet list package --vulnerable` och `npm audit`, flagga fynd.
 
 ## Databas och migrationer
-12. EF Core code-first. Varje modelländring ger en migration **och** uppdaterat `sql-scripts/migrate.sql` (idempotent).
-13. **Agenten kör aldrig migrationer eller DDL/DML mot Azure-databaser.** Användaren gör det manuellt. Lokal dev-databas får auto-migreras.
+12. EF Core code-first med SQLite (en fil). Varje modelländring ger en migration; appen kör väntande migrationer vid start
+    i alla miljöer och kopierar först databasfilen (`backups/pre-migration-*.db`). Migrationer måste fungera på SQLite.
+13. **Agenten ändrar aldrig produktionsdatabasen direkt** (SQL, filkopiering, uppladdning) utan att användaren uttryckligen bett om det.
 14. Ändra aldrig en driftsatt databas direkt – alltid via migration.
-15. Azure SQL (gratis) kan vara pausad vid första anrop: använd `EnableRetryOnFailure`.
+15. Daglig säkerhetskopia (`VACUUM INTO`) sparas 14 dagar i `backups/` bredvid databasen. Kör aldrig flera instanser mot samma fil.
 
 ## Kod
 16. Controller → Service → Repository. Ingen affärslogik i controllers, ingen EF-kod utanför Repository.

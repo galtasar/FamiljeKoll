@@ -3,7 +3,6 @@ using System;
 using FamiljeKoll.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -12,54 +11,50 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FamiljeKoll.Repository.Migrations;
 
 [DbContext(typeof(FamiljeKollDbContext))]
-[Migration("20261120203957_InitialCreate")]
-partial class _20261120203957_InitialCreate
+[Migration("20261208194627_InitialCreate")]
+partial class _20261208194627_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
-
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
 
         modelBuilder.Entity("FamiljeKoll.Domain.Models.Activity", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<Guid?>("CategoryId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<Guid?>("CompletedByMemberId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateOnly>("Date")
-                    .HasColumnType("date");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime?>("DoneAt")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("IsDone")
-                    .HasColumnType("bit");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("Notes")
                     .HasMaxLength(1000)
-                    .HasColumnType("nvarchar(1000)");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("Points")
-                    .HasColumnType("int");
+                    .HasColumnType("INTEGER");
 
                 b.Property<Guid?>("RecurringPatternId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasMaxLength(120)
-                    .HasColumnType("nvarchar(120)");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -75,10 +70,10 @@ partial class _20261120203957_InitialCreate
         modelBuilder.Entity("FamiljeKoll.Domain.Models.ActivityMember", b =>
             {
                 b.Property<Guid>("ActivityId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<Guid>("MemberId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("ActivityId", "MemberId");
 
@@ -91,25 +86,20 @@ partial class _20261120203957_InitialCreate
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Color")
                     .IsRequired()
                     .HasMaxLength(9)
-                    .HasColumnType("nvarchar(9)");
-
-                b.Property<string>("Emoji")
-                    .IsRequired()
-                    .HasMaxLength(16)
-                    .HasColumnType("nvarchar(16)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("SortOrder")
-                    .HasColumnType("int");
+                    .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
 
@@ -120,7 +110,6 @@ partial class _20261120203957_InitialCreate
                     {
                         Id = new Guid("00000000-0000-0000-0000-000000000001"),
                         Color = "#FF8A65",
-                        Emoji = "🏠",
                         Name = "Hem",
                         SortOrder = 1
                     },
@@ -128,7 +117,6 @@ partial class _20261120203957_InitialCreate
                     {
                         Id = new Guid("00000000-0000-0000-0000-000000000002"),
                         Color = "#4DD0E1",
-                        Emoji = "🧹",
                         Name = "Städ",
                         SortOrder = 2
                     },
@@ -136,7 +124,6 @@ partial class _20261120203957_InitialCreate
                     {
                         Id = new Guid("00000000-0000-0000-0000-000000000003"),
                         Color = "#81C784",
-                        Emoji = "🌱",
                         Name = "Trädgård",
                         SortOrder = 3
                     },
@@ -144,7 +131,6 @@ partial class _20261120203957_InitialCreate
                     {
                         Id = new Guid("00000000-0000-0000-0000-000000000004"),
                         Color = "#7986CB",
-                        Emoji = "🚗",
                         Name = "Bil",
                         SortOrder = 4
                     },
@@ -152,7 +138,6 @@ partial class _20261120203957_InitialCreate
                     {
                         Id = new Guid("00000000-0000-0000-0000-000000000005"),
                         Color = "#FFD54F",
-                        Emoji = "📚",
                         Name = "Skola",
                         SortOrder = 5
                     },
@@ -160,7 +145,6 @@ partial class _20261120203957_InitialCreate
                     {
                         Id = new Guid("00000000-0000-0000-0000-000000000006"),
                         Color = "#F06292",
-                        Emoji = "🍽️",
                         Name = "Mat",
                         SortOrder = 6
                     },
@@ -168,7 +152,6 @@ partial class _20261120203957_InitialCreate
                     {
                         Id = new Guid("00000000-0000-0000-0000-000000000007"),
                         Color = "#A1887F",
-                        Emoji = "⭐",
                         Name = "Övrigt",
                         SortOrder = 7
                     });
@@ -178,28 +161,23 @@ partial class _20261120203957_InitialCreate
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Color")
                     .IsRequired()
                     .HasMaxLength(9)
-                    .HasColumnType("nvarchar(9)");
-
-                b.Property<string>("Emoji")
-                    .IsRequired()
-                    .HasMaxLength(16)
-                    .HasColumnType("nvarchar(16)");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("IsArchived")
-                    .HasColumnType("bit");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(50)
-                    .HasColumnType("nvarchar(50)");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("SortOrder")
-                    .HasColumnType("int");
+                    .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
 
@@ -210,21 +188,21 @@ partial class _20261120203957_InitialCreate
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateOnly?>("EndDate")
-                    .HasColumnType("date");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Frequency")
                     .IsRequired()
                     .HasMaxLength(10)
-                    .HasColumnType("nvarchar(10)");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateOnly>("GeneratedUntil")
-                    .HasColumnType("date");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("Interval")
-                    .HasColumnType("int");
+                    .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
 

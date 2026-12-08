@@ -32,3 +32,11 @@ public interface IActivityService
     Task<List<MemberPointsDto>> GetPointsAsync(DateOnly? from, DateOnly? to);
     Task ExtendOpenEndedSeriesAsync();
 }
+
+public interface IDatabaseService
+{
+    /// <summary>Applies pending migrations (copying the database first). Returns the applied migrations.</summary>
+    Task<IReadOnlyList<string>> MigrateAsync();
+    /// <summary>Makes the daily backup if the latest is older than ~a day. Returns the new file, or null.</summary>
+    Task<string?> BackupIfDueAsync();
+}

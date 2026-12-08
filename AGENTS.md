@@ -13,14 +13,14 @@ Entiteter ligger i Domain. DTO:er ligger i Service. EF Core code-first.
 
 ## Kommandon
 ```powershell
-# Backend + DB + frontend lokalt (Aspire)
+# Backend + frontend lokalt (Aspire; SQLite-fil i %LOCALAPPDATA%\FamiljeKoll)
 cd src\FamiljeKoll.AppHost; dotnet run
 # Frontend ensamt
 cd frontend\familjekoll-ui; npm install; npm run dev
 # Tester
 dotnet test FamiljeKoll.slnx
-# Ny migration
-dotnet ef migrations add <Namn> --project src/FamiljeKoll.Repository --startup-project src/FamiljeKoll.Api
+# Ny migration (körs automatiskt när appen startar, även i Azure)
+dotnet dotnet-ef migrations add <Namn> --project src/FamiljeKoll.Repository --startup-project src/FamiljeKoll.Api
 ```
 
 ## Konventioner
@@ -35,11 +35,12 @@ dotnet ef migrations add <Namn> --project src/FamiljeKoll.Repository --startup-p
 - Lägg inte till funktioner utanför specen (se "Ingår inte") utan att användaren beslutat det.
 - Ta inte bort eller kringgå autentisering/allowlist.
 - Checka inte in hemligheter, anslutningssträngar eller klient-hemligheter.
-- Kör aldrig migreringar mot Azure-databaser själv; generera migration + uppdatera `sql-scripts/migrate.sql` och be användaren köra den.
+- Ändra aldrig produktionsdatabasen direkt (SQL, filkopiering, uppladdning) utan att användaren bett om det. Modelländringar går via migration,
+  som appen kör vid start efter att ha kopierat databasfilen.
 - Använd inte engelska UI-strängar. Hoppa inte över lager.
 
 ## Definition of done
-Tester tillagda/uppdaterade där relevant och gröna, migration genererad (ej körd) och `migrate.sql` uppdaterad, svensk UI-text, inga hemligheter i diffen,
+Tester tillagda/uppdaterade där relevant och gröna, migration genererad vid modelländring, svensk UI-text, inga hemligheter i diffen,
 fungerar på telefon/platta/dator, `docs/` uppdaterad om beslut ändrats.
 
 ## Git
