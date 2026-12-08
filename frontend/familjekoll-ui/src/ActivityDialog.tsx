@@ -53,15 +53,19 @@ export function ActivityDialog({ target, onClose }: { target: DialogTarget | nul
       setCategoryId(null)
       setMemberIds([])
     }
-    setRepeat(false)
-    setFrequency('Weeks')
-    setIntervalValue(1)
-    setEndDate('')
+    const rec = isExisting(target) ? target.recurrence : null
+    setRepeat(!!rec)
+    setFrequency(rec?.frequency ?? 'Weeks')
+    setIntervalValue(rec?.interval ?? 1)
+    setEndDate(rec?.endDate ?? '')
   }, [target])
 
   if (!target) return null
   const existing = isExisting(target) ? target : null
   const inSeries = !!existing?.recurringPatternId
+  const rec = existing?.recurrence ?? null
+  const recurrenceChanged = !!rec &&
+    (rec.frequency !== frequency || rec.interval !== Math.max(1, interval) || (rec.endDate ?? '') !== endDate)
   const busy = actions.create.isPending || actions.update.isPending || actions.remove.isPending
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : 'Något gick fel.')
@@ -87,7 +91,7 @@ export function ActivityDialog({ target, onClose }: { target: DialogTarget | nul
       categoryId,
       memberIds,
     }
-    if (!existing && repeat) {
+    if ((!existing && repeat) || inSeries) {
       data.frequency = frequency
       data.interval = Math.max(1, interval)
       data.endDate = endDate || null
@@ -104,7 +108,11 @@ export function ActivityDialog({ target, onClose }: { target: DialogTarget | nul
 
   const run = (data: SaveActivity, series: boolean) => {
     const done = { onSuccess: onClose, onError: fail }
-    if (existing) actions.update.mutate({ id: existing.id, data, series }, done)
+    if (existing && !series) {
+      // A single occurrence cannot change the recurrence of its series.
+      const { frequency: _f, interval: _i, endDate: _e, ...single } = data
+      actions.update.mutate({ id: existing.id, data: single, series }, done)
+    } else if (existing) actions.update.mutate({ id: existing.id, data, series }, done)
     else actions.create.mutate(data, done)
   }
 
@@ -199,14 +207,18 @@ export function ActivityDialog({ target, onClose }: { target: DialogTarget | nul
               </Stack>
             </Box>
 
-            {!existing && (
+            {(!existing || inSeries) && (
               <Box>
-                <Chip
-                  label={repeat ? 'Upprepas' : 'Upprepa…'}
-                  color={repeat ? 'secondary' : 'default'}
-                  variant={repeat ? 'filled' : 'outlined'}
-                  onClick={() => setRepeat((r) => !r)}
-                />
+                {inSeries ? (
+                  <Typography variant="subtitle2">Upprepas</Typography>
+                ) : (
+                  <Chip
+                    label={repeat ? 'Upprepas' : 'Upprepa…'}
+                    color={repeat ? 'secondary' : 'default'}
+                    variant={repeat ? 'filled' : 'outlined'}
+                    onClick={() => setRepeat((r) => !r)}
+                  />
+                )}
                 {repeat && (
                   <Stack direction="row" spacing={1.5} mt={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
                     <Typography>Var</Typography>
@@ -236,7 +248,11 @@ export function ActivityDialog({ target, onClose }: { target: DialogTarget | nul
               </Box>
             )}
             {inSeries && (
-              <Typography variant="body2" color="text.secondary">Den här aktiviteten är en del av en serie.</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {recurrenceChanged
+                  ? 'Ny upprepning gäller från och med detta tillfälle.'
+                  : 'Den här aktiviteten är en del av en serie.'}
+              </Typography>
             )}
 
             <TextField
@@ -266,6 +282,12 @@ export function ActivityDialog({ target, onClose }: { target: DialogTarget | nul
         <DialogTitle>{pending?.kind === 'delete' ? 'Ta bort återkommande' : 'Ändra återkommande'}</DialogTitle>
         <DialogContent>
           <Stack spacing={1.5} pt={1}>
+            {pending?.kind === 'save' && recurrenceChanged && (
+              <Typography variant="body2" color="text.secondary">
+                Ändrad upprepning gäller detta och kommande tillfällen.
+              </Typography>
+            )}
+            {!(pending?.kind === 'save' && recurrenceChanged) && (
             <Button
               variant="outlined"
               onClick={() => {
@@ -277,6 +299,7 @@ export function ActivityDialog({ target, onClose }: { target: DialogTarget | nul
             >
               Bara denna
             </Button>
+            )}
             <Button
               variant="contained"
               onClick={() => {

@@ -27,6 +27,13 @@ export interface ActivityDto {
   categoryId: string | null
   memberIds: string[]
   recurringPatternId: string | null
+  recurrence: Recurrence | null
+}
+
+export interface Recurrence {
+  frequency: Frequency
+  interval: number
+  endDate: string | null
 }
 
 export interface MemberPoints {

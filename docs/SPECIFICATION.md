@@ -39,6 +39,7 @@ integrationer med externa kalendrar, egna inloggningar för barn. Läggs till f�
 - Varje förekomst lagras som egen `Activity`-rad med gemensamt `RecurringPatternId`, så varje förekomst har egen klar-status.
 - Skapa serie: första förekomst = valt startdatum; resten genereras fram till slutdatum. Utan slutdatum genereras ett rullande fönster (förslag: 12 månader framåt) som förlängs vid behov.
 - Ändra/ta bort: UI frågar **"Bara denna"** eller **"Denna och kommande"**.
+- Ändrad upprepning (frekvens, intervall, slutdatum) gäller alltid **denna och kommande**: serien delas vid tillfället och resten genereras om. Klarmarkerade tillfällen behålls.
 - Exempel "varannan söndag" = Frequency `Weeks`, Interval 2, startdatum en söndag.
 - Månadsintervall på dag 29–31 klampas till månadens sista dag.
 
