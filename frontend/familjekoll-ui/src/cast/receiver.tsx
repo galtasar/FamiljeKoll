@@ -16,15 +16,13 @@ interface ReceiverContext {
   addCustomMessageListener(namespace: string, listener: (e: { data: unknown }) => void): void
   start(options: object): void
   getPlayerManager(): { load(request: object): Promise<unknown> }
-  addEventListener(type: string, handler: (e: { isVisible?: boolean }) => void): void
-  stop(): void
 }
 interface ReceiverSdk {
   framework: {
     CastReceiverContext: { getInstance(): ReceiverContext }
     CastReceiverOptions: new () => Record<string, unknown>
     ui: { UiConfig: new () => { touchScreenOptimizedApp?: boolean } }
-    system: { MessageType: { JSON: string }; EventType: { VISIBILITY_CHANGED: string } }
+    system: { MessageType: { JSON: string } }
     messages: {
       LoadRequestData: new () => Record<string, unknown>
       MediaInformation: new () => Record<string, unknown>
@@ -36,7 +34,6 @@ interface ReceiverSdk {
 type Status = 'waiting' | 'ready' | 'expired'
 
 const REFRESH_EVERY_MS = 60 * 60_000
-const STOP_WHEN_HIDDEN_MS = 30_000
 
 let onStatus: (s: Status) => void = () => {}
 
@@ -104,19 +101,6 @@ function startCast() {
   }
   setTimeout(renewMediaSession, 1000)
   setInterval(renewMediaSession, 9 * 60_000)
-
-  // The media session above keeps the cast alive even when the app is swiped away or the screensaver takes over.
-  // End the cast when hidden for a while, so the Hub goes back to normal until FamiljeKoll is started again.
-  let hiddenTimer: ReturnType<typeof setTimeout> | undefined
-  const onVisibility = (visible: boolean) => {
-    console.info('FamiljeKoll visible:', visible)
-    clearTimeout(hiddenTimer)
-    if (!visible) hiddenTimer = setTimeout(() => context.stop(), STOP_WHEN_HIDDEN_MS)
-  }
-  context.addEventListener(sdk.framework.system.EventType.VISIBILITY_CHANGED, (e) => {
-    if (typeof e.isVisible === 'boolean') onVisibility(e.isVisible)
-  })
-  document.addEventListener('visibilitychange', () => onVisibility(document.visibilityState === 'visible'))
 }
 
 function Message({ title, text }: { title: string; text: string }) {
