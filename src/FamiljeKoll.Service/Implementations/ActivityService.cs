@@ -53,7 +53,7 @@ public class ActivityService(
         {
             var pattern = await CreatePatternAsync(dto);
             foreach (var date in Occurrences(dto, pattern, skip: 0))
-                created.Add(Build(dto, date, pattern.Id));
+                created.Add(Build(dto, date, pattern));
         }
 
         await activities.AddRangeAsync(created);
@@ -73,7 +73,8 @@ public class ActivityService(
         {
             var pattern = await CreatePatternAsync(dto);
             activity.RecurringPatternId = pattern.Id;
-            extra = Occurrences(dto, pattern, skip: 1).Select(d => Build(dto, d, pattern.Id)).ToList();
+            activity.RecurringPattern = pattern;
+            extra = Occurrences(dto, pattern, skip: 1).Select(d => Build(dto, d, pattern)).ToList();
         }
 
         await activities.SaveAsync();
@@ -82,6 +83,7 @@ public class ActivityService(
     }
 
     // "This and following": fields are applied to all later occurrences; the date moves by the same offset.
+    // If the recurrence changes, the series is split here and the rest is regenerated with the new recurrence.
     public async Task<List<ActivityDto>?> UpdateSeriesAsync(Guid id, SaveActivityDto dto)
     {
         await ValidateAsync(dto);
@@ -90,12 +92,46 @@ public class ActivityService(
         if (activity.RecurringPatternId is null)
             return (await UpdateAsync(id, dto)) is { } single ? [single] : null;
 
+        if (activity.RecurringPattern is { } current && dto.Frequency is not null && RecurrenceChanged(current, dto))
+            return await ChangeRecurrenceAsync(activity, current, dto);
+
         var offset = dto.Date.DayNumber - activity.Date.DayNumber;
         var series = await activities.GetSeriesFromAsync(activity.RecurringPatternId.Value, activity.Date);
         foreach (var a in series)
             Apply(a, dto, a.Date.AddDays(offset));
         await activities.SaveAsync();
         return series.Select(ActivityDto.From).ToList();
+    }
+
+    private static bool RecurrenceChanged(RecurringPattern p, SaveActivityDto dto) =>
+        p.Frequency != dto.Frequency || p.Interval != (dto.Interval ?? 1) || p.EndDate != dto.EndDate;
+
+    private async Task<List<ActivityDto>> ChangeRecurrenceAsync(Activity activity, RecurringPattern old, SaveActivityDto dto)
+    {
+        var series = await activities.GetSeriesFromAsync(old.Id, activity.Date);
+        old.EndDate = activity.Date.AddDays(-1);
+        old.GeneratedUntil = old.EndDate.Value;
+
+        var pattern = await CreatePatternAsync(dto);
+
+        // Done occurrences are history: they keep their date and move to the new series.
+        var done = series.Where(a => a.IsDone).ToList();
+        foreach (var a in done)
+        {
+            Apply(a, dto, a.Date);
+            a.RecurringPatternId = pattern.Id;
+            a.RecurringPattern = pattern;
+        }
+        await activities.RemoveRangeAsync(series.Where(a => !a.IsDone));
+
+        var doneDates = done.Select(a => a.Date).ToHashSet();
+        var created = Occurrences(dto, pattern, skip: 0)
+            .Where(d => !doneDates.Contains(d))
+            .Select(d => Build(dto, d, pattern))
+            .ToList();
+        await activities.AddRangeAsync(created);
+
+        return done.Concat(created).OrderBy(a => a.Date).Select(ActivityDto.From).ToList();
     }
 
     public async Task<bool> DeleteAsync(Guid id)
@@ -156,7 +192,7 @@ public class ActivityService(
                     Title = template.Title, Notes = template.Notes, Points = template.Points,
                     CategoryId = template.CategoryId, MemberIds = template.Members.Select(m => m.MemberId).ToList()
                 };
-                await activities.AddRangeAsync(dates.Select(d => Build(dto, d, pattern.Id)));
+                await activities.AddRangeAsync(dates.Select(d => Build(dto, d, pattern)));
             }
             pattern.GeneratedUntil = target;
             await activities.SaveAsync();
@@ -179,9 +215,9 @@ public class ActivityService(
     private static List<DateOnly> Occurrences(SaveActivityDto dto, RecurringPattern p, int skip) =>
         RecurrenceGenerator.Generate(dto.Date, p.Frequency, p.Interval, p.EndDate, p.GeneratedUntil, skip);
 
-    private static Activity Build(SaveActivityDto dto, DateOnly date, Guid? patternId)
+    private static Activity Build(SaveActivityDto dto, DateOnly date, RecurringPattern? pattern)
     {
-        var a = new Activity { RecurringPatternId = patternId };
+        var a = new Activity { RecurringPatternId = pattern?.Id, RecurringPattern = pattern };
         Apply(a, dto, date);
         return a;
     }

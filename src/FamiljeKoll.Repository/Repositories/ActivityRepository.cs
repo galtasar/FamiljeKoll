@@ -21,7 +21,7 @@ public interface IActivityRepository
 
 public class ActivityRepository(FamiljeKollDbContext db) : IActivityRepository
 {
-    private IQueryable<Activity> Query => db.Activities.Include(a => a.Members);
+    private IQueryable<Activity> Query => db.Activities.Include(a => a.Members).Include(a => a.RecurringPattern);
 
     public Task<List<Activity>> GetRangeAsync(DateOnly from, DateOnly to, Guid? memberId, Guid? categoryId)
     {

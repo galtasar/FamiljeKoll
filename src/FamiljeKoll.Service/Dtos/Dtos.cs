@@ -28,7 +28,8 @@ public class SaveActivityDto
     public Guid? CategoryId { get; set; }
     [MaxLength(50)] public List<Guid> MemberIds { get; set; } = [];
 
-    // Recurrence is only used when creating (or turning a single activity into a series).
+    // Recurrence is used when creating, when turning a single activity into a series,
+    // and when changing the recurrence of "this and following" in a series.
     public RecurringFrequency? Frequency { get; set; }
     [Range(1, 365)] public int? Interval { get; set; }
     public DateOnly? EndDate { get; set; }
@@ -47,12 +48,16 @@ public record ActivityDto(
     int Points,
     Guid? CategoryId,
     IReadOnlyList<Guid> MemberIds,
-    Guid? RecurringPatternId)
+    Guid? RecurringPatternId,
+    RecurrenceDto? Recurrence)
 {
     public static ActivityDto From(Activity a) => new(
         a.Id, a.Title, a.Notes, a.Date, a.IsDone, a.DoneAt, a.CompletedByMemberId, a.Points,
-        a.CategoryId, a.Members.Select(m => m.MemberId).ToList(), a.RecurringPatternId);
+        a.CategoryId, a.Members.Select(m => m.MemberId).ToList(), a.RecurringPatternId,
+        a.RecurringPattern is { } p ? new RecurrenceDto(p.Frequency, p.Interval, p.EndDate) : null);
 }
+
+public record RecurrenceDto(RecurringFrequency Frequency, int Interval, DateOnly? EndDate);
 
 public record MemberPointsDto(Guid MemberId, int Points);
 
