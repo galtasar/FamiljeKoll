@@ -8,7 +8,7 @@ import { useRange } from '../hooks'
 import { ActivityCard } from '../ActivityCard'
 import { ISO } from '../dates'
 
-const VISIBLE_DAYS = 4
+const VISIBLE_DAYS = 3
 const BACK_TO_TODAY_MS = 60_000
 
 // Re-render every minute so "today" follows the clock on an always-on display.
@@ -45,20 +45,20 @@ export function CastWeek() {
     <Stack spacing={1.25} sx={{ height: '100dvh', p: 1.5, boxSizing: 'border-box' }}>
       <Stack direction="row" alignItems="center" spacing={1.5} sx={{ pl: 0.5 }}>
         <Box>
-          <Typography variant="h5" sx={{ lineHeight: 1.1 }}>Vecka {first.isoWeek()}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ '&::first-letter': { textTransform: 'uppercase' } }}>
+          <Typography variant="h4" sx={{ lineHeight: 1.1, fontWeight: 700 }}>Vecka {first.isoWeek()}</Typography>
+          <Typography sx={{ fontSize: 18, color: 'text.secondary', '&::first-letter': { textTransform: 'uppercase' } }}>
             {now.format('dddd D MMMM')}
           </Typography>
         </Box>
         <Box flex={1} />
         {q.isFetching && <CircularProgress size={18} />}
-        <IconButton aria-label="Föregående dag" onClick={() => step(-1)} sx={{ width: 52, height: 52, bgcolor: 'background.paper', boxShadow: 1 }}>
+        <IconButton aria-label="Föregående dag" onClick={() => step(-1)} sx={{ width: 56, height: 56, bgcolor: 'background.paper', boxShadow: 1 }}>
           <ChevronLeftRoundedIcon fontSize="large" />
         </IconButton>
-        <Button variant={offset === 0 ? 'contained' : 'outlined'} onClick={() => step(null)} sx={{ minHeight: 52, px: 3, fontSize: 16 }}>
+        <Button variant={offset === 0 ? 'contained' : 'outlined'} onClick={() => step(null)} sx={{ minHeight: 56, px: 3.5, fontSize: 18 }}>
           Idag
         </Button>
-        <IconButton aria-label="Nästa dag" onClick={() => step(1)} sx={{ width: 52, height: 52, bgcolor: 'background.paper', boxShadow: 1 }}>
+        <IconButton aria-label="Nästa dag" onClick={() => step(1)} sx={{ width: 56, height: 56, bgcolor: 'background.paper', boxShadow: 1 }}>
           <ChevronRightRoundedIcon fontSize="large" />
         </IconButton>
       </Stack>
@@ -80,16 +80,16 @@ export function CastWeek() {
             >
               <Box sx={{ bgcolor: isToday ? 'secondary.main' : 'background.default', color: isToday ? 'secondary.contrastText' : 'text.primary', px: 1.5, pt: 1, pb: 1.25 }}>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                  <Typography sx={{ fontSize: 19, fontWeight: 700, textTransform: 'capitalize', flex: 1, minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 24, fontWeight: 700, textTransform: 'capitalize', flex: 1, minWidth: 0 }}>
                     {d.format('dddd')}
                   </Typography>
                   {isToday && (
-                    <Box sx={{ bgcolor: 'secondary.contrastText', color: 'secondary.main', fontSize: 12, fontWeight: 700, px: 1, py: 0.25, borderRadius: '8px' }}>
+                    <Box sx={{ bgcolor: 'secondary.contrastText', color: 'secondary.main', fontSize: 14, fontWeight: 700, px: 1, py: 0.25, borderRadius: '8px' }}>
                       Idag
                     </Box>
                   )}
                 </Stack>
-                <Typography sx={{ fontSize: 13, color: isToday ? 'inherit' : 'text.secondary', opacity: isToday ? 0.85 : 1 }}>
+                <Typography sx={{ fontSize: 16, color: isToday ? 'inherit' : 'text.secondary', opacity: isToday ? 0.85 : 1 }}>
                   {d.format('D MMMM')}{items.length > 0 ? ` · ${done} av ${items.length} klara` : ''}
                 </Typography>
                 {items.length > 0 && (
@@ -103,7 +103,7 @@ export function CastWeek() {
               </Box>
               <Stack spacing={1} sx={{ p: 1, flex: 1, minHeight: 0, overflowY: 'auto' }}>
                 {items.length === 0 && (
-                  <Typography sx={{ fontSize: 15, color: 'text.secondary', textAlign: 'center', pt: 3 }}>Inget planerat 🌤️</Typography>
+                  <Typography sx={{ fontSize: 18, color: 'text.secondary', textAlign: 'center', pt: 3 }}>Inget planerat 🌤️</Typography>
                 )}
                 {items.map((a) => <ActivityCard key={a.id} activity={a} compact touchOnly />)}
               </Stack>
@@ -114,3 +114,4 @@ export function CastWeek() {
     </Stack>
   )
 }
+
