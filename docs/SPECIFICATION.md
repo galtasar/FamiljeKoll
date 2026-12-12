@@ -19,7 +19,7 @@ Inspirerat av CareCalendar (veckokalender, återkommande uppgifter) men varmare 
 - Vyer: **Idag**, **Vecka** (mån–sön), **Kommande** (lista).
 - Inga filter (medvetet borttagna för enkelhetens skull).
 - Inloggning med Google eller Microsoft; endast tillåtna e-postadresser får in.
-- Cast till Google Nest Hub: fyra dagar i taget från idag (bläddra med knappar, ingen svepning – det är Hubbens bakåt-gest) där aktiviteter klarmarkeras med touch. Startas med Cast-knappen i appen (Chrome på dator/Android), med rösten ("Hey Google, familjekoll") eller på schema via en Raspberry Pi (`PI.md`).
+- Cast till Google Nest Hub: tre dagar i taget från idag (bläddra med knappar, ingen svepning – det är Hubbens bakåt-gest) där aktiviteter klarmarkeras med touch. Startas med Cast-knappen i appen (Chrome på dator/Android), med rösten ("Hey Google, familjekoll") eller på schema via en Raspberry Pi (`PI.md`).
 
 ### Ingår inte (medvetet)
 Flera familjer, tid på dagen, påminnelser/notiser, månadsvy, delade listor (inköp), chatt, historik/audit, filuppladdning,

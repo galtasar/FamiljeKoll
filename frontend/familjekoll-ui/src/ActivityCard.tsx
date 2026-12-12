@@ -51,7 +51,7 @@ export function ActivityCard({ activity: a, compact = false, touchOnly = false }
   const title = (
     <Typography
       sx={{
-        fontWeight: 500, fontSize: touchOnly ? 17 : compact ? 13 : 16, lineHeight: 1.3, wordBreak: 'break-word',
+        fontWeight: 500, fontSize: touchOnly ? 22 : compact ? 13 : 16, lineHeight: 1.3, wordBreak: 'break-word',
         textDecoration: a.isDone ? 'line-through' : 'none',
       }}
     >
@@ -67,21 +67,24 @@ export function ActivityCard({ activity: a, compact = false, touchOnly = false }
           onDragStart={touchOnly ? undefined : (e: React.DragEvent) => { e.dataTransfer.setData('text/plain', a.id); e.dataTransfer.effectAllowed = 'move' }}
           onClick={() => (touchOnly ? !setDone.isPending && toggle() : openActivity(a))}
           sx={{
-            display: 'flex', alignItems: 'flex-start', p: touchOnly ? '12px 10px' : '7px 8px', borderRadius: touchOnly ? '10px' : '8px', gap: touchOnly ? 1.25 : 1,
-            bgcolor: touchOnly ? 'background.paper' : `color-mix(in srgb, ${accent} 14%, #fff)`, borderLeft: `${touchOnly ? 5 : 3}px solid ${accent}`,
+            display: 'flex', alignItems: 'flex-start', p: touchOnly ? '16px 14px' : '7px 8px', borderRadius: touchOnly ? '12px' : '8px', gap: touchOnly ? 1.5 : 1,
+            bgcolor: touchOnly ? `color-mix(in srgb, ${accent} 10%, #fff)` : `color-mix(in srgb, ${accent} 14%, #fff)`, borderLeft: `${touchOnly ? 8 : 3}px solid ${accent}`,
             boxShadow: touchOnly ? '0 1px 3px rgba(0,0,0,.08)' : 'none', cursor: touchOnly ? 'pointer' : 'grab',
+            ...(touchOnly && overdue ? { outline: '2px solid #E8A598', outlineOffset: -2 } : {}),
+            ...(touchOnly ? { '&:active': { transform: 'scale(.98)' }, transition: 'transform .1s' } : {}),
             opacity: a.isDone ? 0.55 : 1, userSelect: touchOnly ? 'none' : undefined,
           }}
         >
-          <Check done={a.isDone} size={touchOnly ? 30 : 20} onClick={toggle} disabled={setDone.isPending} />
+          <Check done={a.isDone} size={touchOnly ? 38 : 20} onClick={toggle} disabled={setDone.isPending} />
           <Box minWidth={0} flex={1}>
             {title}
             {touchOnly ? (
-              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap mt={0.75}>
-                <MemberStack members={members} />
-                <PointsTag points={a.points} />
-                {overdue && <Typography variant="caption" color="error" fontWeight={600}>Försenad</Typography>}
-                {a.isDone && doneBy && <Typography variant="caption" color="text.secondary">Klar av {doneBy.name}</Typography>}
+              <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap mt={1}>
+                <MemberStack members={members} large />
+                <PointsTag points={a.points} large />
+                <CategoryChip category={category} large />
+                {overdue && <Typography color="error" fontWeight={600} sx={{ fontSize: 15 }}>Försenad</Typography>}
+                {a.isDone && doneBy && <Typography color="text.secondary" sx={{ fontSize: 15 }}>Klar av {doneBy.name}</Typography>}
               </Stack>
             ) : (
               <Typography variant="caption" color="text.secondary" display="block">
