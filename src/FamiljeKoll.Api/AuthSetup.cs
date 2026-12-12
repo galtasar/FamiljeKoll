@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.MicrosoftAccount;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Data.Sqlite;
 
 namespace FamiljeKoll.Api;
 
@@ -17,10 +18,25 @@ public static class AuthSetup
     public static bool IsAuthDisabled(IConfiguration config, IHostEnvironment env) =>
         env.IsDevelopment() && config.GetValue<bool>("Authentication:DisableAuth");
 
+    /// <summary>DataProtection:KeyDirectory if set, otherwise a "keys" folder next to the SQLite file.</summary>
+    public static string? KeyDirectory(IConfiguration config, IHostEnvironment env)
+    {
+        if (config["DataProtection:KeyDirectory"] is { Length: > 0 } configured) return configured;
+        var file = new SqliteConnectionStringBuilder(config.GetConnectionString("DefaultConnection") ?? "").DataSource;
+        if (file.Length == 0 || file == ":memory:")
+            file = env.IsDevelopment()
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FamiljeKoll", "familjekoll.db")
+                : "";
+        return file.Length == 0 ? null : Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file))!, "keys");
+    }
+
     public static void AddFamilyAuth(this WebApplicationBuilder builder)
     {
         var config = builder.Configuration;
-        builder.Services.AddDataProtection();
+        // Without persisted keys every restart/deploy invalidates all login cookies and Cast tokens.
+        var keyDir = KeyDirectory(config, builder.Environment);
+        var dataProtection = builder.Services.AddDataProtection().SetApplicationName("FamiljeKoll");
+        if (keyDir is not null) dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keyDir));
         builder.Services.AddSingleton<CastTokens>();
 
         if (IsAuthDisabled(config, builder.Environment))
@@ -118,7 +134,7 @@ public static class AuthSetup
                 return Results.NotFound();
             // Only local redirects, to avoid open redirects.
             var target = returnUrl is { Length: > 0 } && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//") ? returnUrl : "/";
-            return Results.Challenge(new AuthenticationProperties { RedirectUri = target }, [scheme]);
+            return Results.Challenge(new AuthenticationProperties { RedirectUri = target, IsPersistent = true }, [scheme]);
         }).AllowAnonymous();
 
         app.MapPost("/auth/logout", async (HttpContext ctx) =>

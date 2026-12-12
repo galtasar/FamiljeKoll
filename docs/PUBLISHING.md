@@ -46,6 +46,7 @@ Felsökning: `chrome://inspect` → *Configure* → `<hubbens-ip>:9222` (endast 
   `/home/data/backups/` → ladda ner. Gör det då och då och spara på annat ställe (skyddar om hela App Service försvinner).
 - **Återställa:** stoppa appen, ersätt `/home/data/familjekoll.db` med en kopia, starta appen.
 - **Keep-alive:** App Service Free somnar efter ~20 min. Raspberry Pi:n anropar appen var 10:e minut 06–22 (`FK_KEEPALIVE`, se `PI.md`).
+- **Inloggning:** cookien är persistent och gäller i 30 dagar (förlängs vid användning). Dataskyddsnycklarna som signerar den sparas i `/home/data/keys` (mappen `keys` bredvid databasen; kan åsidosättas med `DataProtection__KeyDirectory`). Radera inte mappen – då loggas alla ut och Cast-tokens ogiltigförklaras.
 
 Ny migration:
 ```
